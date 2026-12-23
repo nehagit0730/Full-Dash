@@ -2,10 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Customer, Product, Order } from '../types';
 import { getWishlistProductTitle } from '../utils/mediaUtils';
 import { parseOrderTime } from '../utils';
-import { 
-  X, User, LogIn, Heart, MapPin, Package, ShoppingBag, 
-  Plus, Trash2, Eye, ShieldCheck, Sparkles, Smile, ArrowRight,
-  Truck, Check, Clock, RefreshCw
+import {
+  X, Heart, MapPin, Package, ShoppingBag, Plus, Trash2, ShieldCheck,
+  ArrowRight, Truck, RefreshCw, ChevronDown, LogOut, Loader2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SubscriptionIcon from './SubscriptionIcon';
@@ -322,756 +321,761 @@ export default function CustomerDrawer({
     setExpandedOrderId(expandedOrderId === orderId ? null : orderId);
   };
 
+
+  const resetMessages = () => { setErrorMsg(''); setSuccessMsg(''); };
+
+  const firstName = (loggedInCustomer?.name || '').trim().split(/\s+/)[0] || 'there';
+  const initials = (loggedInCustomer?.name || loggedInCustomer?.email || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part.charAt(0).toUpperCase())
+    .join('');
+
+  const headerTitle = loggedInCustomer
+    ? `Hello, ${firstName}`
+    : authMode === 'signup'
+    ? 'Create an account'
+    : authMode === 'forgot'
+    ? 'Forgot password'
+    : authMode === 'reset'
+    ? 'Reset password'
+    : authMode === 'verify'
+    ? 'Verify your email'
+    : 'Welcome back';
+
+  const headerSubtitle = loggedInCustomer
+    ? 'Your orders, addresses and saved pieces, all in one place.'
+    : authMode === 'signup'
+    ? 'Join to track orders, save addresses and keep a wishlist.'
+    : authMode === 'forgot'
+    ? 'Enter your email and we will send you a reset code.'
+    : authMode === 'reset'
+    ? 'Enter the code from your email and choose a new password.'
+    : authMode === 'verify'
+    ? 'We sent a 6-digit code to your inbox.'
+    : 'Sign in to view your orders and wishlist.';
+
+  const inputClass =
+    'w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-stone/50 transition-colors focus:border-ink focus:outline-none focus:ring-0';
+  const labelClass = 'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.2em] text-stone';
+
+  const statusPillClass = (status: Order['fulfillmentStatus']) => {
+    const stage = dispatchStage(status);
+    if (stage === 'exception') return 'bg-rose-50 text-rose-700 ring-rose-200';
+    if (isProcessing(status)) return 'bg-amber-50 text-amber-800 ring-amber-200';
+    return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
+  };
+
+  const wishlistCount = Array.isArray(loggedInCustomer?.wishlist) ? loggedInCustomer!.wishlist.length : 0;
+
+  const tabs: { id: 'orders' | 'addresses' | 'wishlist'; label: string; icon: typeof Package; count?: number }[] = [
+    { id: 'orders', label: 'Orders', icon: Package, count: myOrders.length },
+    { id: 'addresses', label: 'Addresses', icon: MapPin, count: loggedInCustomer?.addresses.length ?? 0 },
+    { id: 'wishlist', label: 'Wishlist', icon: Heart, count: wishlistCount },
+  ];
+
   return (
     <>
       <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden">
-          {/* Dark backdrop blur */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs cursor-pointer"
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="absolute inset-0 bg-[#1f1a17]/40 backdrop-blur-sm cursor-pointer"
             onClick={onClose}
           />
 
-          <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-            {/* Slide-in customer drawer panel */}
-            <motion.div 
-              id="customer-drawer-panel" 
+          <div className="absolute inset-y-0 right-0 flex w-full max-w-[440px]">
+            <motion.div
+              id="customer-drawer-panel"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-              className="w-screen max-w-md bg-white flex flex-col h-full shadow-2xl border-l border-slate-200 relative z-10"
+              transition={{ type: 'spring', damping: 30, stiffness: 260 }}
+              className="store relative z-10 flex h-full w-full flex-col bg-cream text-ink shadow-[0_0_60px_-15px_rgba(31,26,23,0.35)]"
             >
               {/* Header */}
-              <div className="px-5 py-5 border-b border-slate-150 flex items-center justify-between bg-slate-50">
-                <div className="flex items-center gap-2">
-                  <User className="h-5 w-5 text-indigo-600 animate-pulse" />
-                  <h2 className="text-sm font-black text-slate-800 uppercase tracking-widest">
-                    {loggedInCustomer ? 'Customer Account' : 'Customer Account Login'}
-                  </h2>
+              <div className="flex items-start justify-between gap-4 px-7 pt-7 pb-5">
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.3em] text-clay">My account</p>
+                  <h2 className="font-display mt-2 truncate text-[32px] leading-none text-ink">{headerTitle}</h2>
+                  <p className="mt-2 text-[13px] leading-relaxed text-stone">{headerSubtitle}</p>
                 </div>
-                
                 <button
                   onClick={onClose}
-                  className="p-1.5 rounded-full hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
-                  title="Close Account Workspace"
+                  className="shrink-0 rounded-full border border-line p-2 text-stone transition-colors hover:border-ink hover:text-ink cursor-pointer"
+                  title="Close"
+                  aria-label="Close account drawer"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Drawer Body content */}
-              <div className="flex-1 overflow-y-auto min-h-0 flex flex-col">
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                 {!loggedInCustomer ? (
-                  /* GUEST LOGIN PANEL */
-                  <div className="p-6 flex flex-col justify-between h-full space-y-6">
-                    <div className="space-y-5">
-                      <div className="bg-gradient-to-r from-emerald-50 to-indigo-50 border border-slate-200 p-4 rounded-2xl text-center space-y-1">
-                        <Smile className="h-8 w-8 text-indigo-600 mx-auto" />
-                        <h3 className="font-extrabold text-[#0D0F12] text-[13px] uppercase mt-1">Unlock Member Perks!</h3>
-                        <p className="text-[11px] text-slate-500 leading-relaxed font-semibold font-sans">
-                          Sign in or register an account to manage addresses, monitor order delivery status, and save your curated wishlist flavors instantly.
-                        </p>
-                      </div>
-
-                      {/* Mode Toggle Switcher */}
-                      {(authMode === 'login' || authMode === 'signup') && (
-                        <div className="space-y-3">
-                          {/* Google Sign In Button */}
-                          <button
-                            type="button"
-                            onClick={handleDirectGoogleSignIn}
-                            disabled={isGoogleLoading || isSubmitting}
-                            className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 border border-slate-250 text-slate-800 font-bold text-xs py-3 px-4 rounded-xl shadow-2xs transition-all cursor-pointer hover:border-slate-350 disabled:opacity-50"
-                          >
-                            {isGoogleLoading ? (
-                              <RefreshCw className="h-4 w-4 animate-spin text-slate-600" />
-                            ) : (
-                              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
-                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                                <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.62z" />
-                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                              </svg>
-                            )}
-                            <span>{isGoogleLoading ? 'Connecting to Google...' : 'Sign in with Google'}</span>
-                          </button>
-
-                          <div className="relative flex items-center justify-center my-2">
-                            <div className="border-t border-slate-200 w-full"></div>
-                            <span className="bg-white px-2 text-[9px] font-bold uppercase tracking-wider text-slate-400 shrink-0">OR EMAIL</span>
-                            <div className="border-t border-slate-200 w-full"></div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl w-full">
+                  /* GUEST PANEL */
+                  <div className="px-7 pb-8">
+                    {(authMode === 'login' || authMode === 'signup') && (
+                      <>
+                        {/* Sign in / Create account switch */}
+                        <div className="relative grid grid-cols-2 border-b border-line">
+                          {(['login', 'signup'] as const).map(mode => (
                             <button
+                              key={mode}
                               type="button"
-                              onClick={() => { setAuthMode('login'); setErrorMsg(''); setSuccessMsg(''); }}
-                              className={`py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all cursor-pointer text-center ${
-                                authMode === 'login'
-                                  ? 'bg-white text-slate-900 shadow-3xs'
-                                  : 'text-slate-500 hover:text-slate-850'
+                              onClick={() => { setAuthMode(mode); resetMessages(); }}
+                              className={`relative pb-3 text-[11px] uppercase tracking-[0.22em] transition-colors cursor-pointer ${
+                                authMode === mode ? 'text-ink' : 'text-stone hover:text-ink'
                               }`}
                             >
-                              Sign In
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => { setAuthMode('signup'); setErrorMsg(''); setSuccessMsg(''); }}
-                              className={`py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all cursor-pointer text-center ${
-                                authMode === 'signup'
-                                  ? 'bg-white text-slate-900 shadow-3xs'
-                                  : 'text-slate-500 hover:text-slate-850'
-                              }`}
-                            >
-                              Create Account
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {(authMode === 'forgot' || authMode === 'reset' || authMode === 'verify') && (
-                        <div className="flex items-center justify-between bg-slate-100 p-2.5 rounded-xl">
-                          <span className="text-[10px] font-black uppercase text-slate-700 tracking-wider">
-                            {authMode === 'forgot' ? 'Forgot Password' : authMode === 'reset' ? 'Reset Password' : 'Verify Email Address'}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => { setAuthMode('login'); setErrorMsg(''); setSuccessMsg(''); }}
-                            className="text-[9.5px] font-bold uppercase text-indigo-600 hover:text-indigo-800"
-                          >
-                            ← Back to Sign In
-                          </button>
-                        </div>
-                      )}
-
-                      <form onSubmit={handleLoginSubmit} className="space-y-4">
-                        {authMode === 'signup' && (
-                          <>
-                            <div>
-                              <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">
-                                Full Name
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="Kayla Canty"
-                                value={nameInput}
-                                onChange={(e) => setNameInput(e.target.value)}
-                                className="w-full text-xs font-semibold border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50"
-                                required
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">
-                                Mobile / Phone Number <span className="text-rose-500">*</span>
-                              </label>
-                              <input
-                                type="tel"
-                                placeholder="+44 7700 900077"
-                                value={phoneInput}
-                                onChange={(e) => setPhoneInput(e.target.value)}
-                                className="w-full text-xs font-semibold border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50"
-                                required
-                              />
-                            </div>
-                          </>
-                        )}
-
-                        {(authMode === 'login' || authMode === 'signup' || authMode === 'forgot' || authMode === 'reset' || authMode === 'verify') && (
-                          <div>
-                            <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">
-                              Email Address
-                            </label>
-                            <input
-                              type="email"
-                              placeholder="kayla.canty@yahoo.com"
-                              value={emailInput}
-                              onChange={(e) => setEmailInput(e.target.value)}
-                              className="w-full text-xs font-semibold border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50"
-                              required
-                            />
-                          </div>
-                        )}
-
-                        {authMode === 'verify' && (
-                          <div>
-                            <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">
-                              6-Digit Verification Code
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="Enter 6-digit code"
-                              value={verificationCodeInput}
-                              onChange={(e) => setVerificationCodeInput(e.target.value)}
-                              className="w-full text-sm font-mono font-bold tracking-widest border border-indigo-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-indigo-50/50 text-center text-slate-900"
-                              required
-                            />
-                            <p className="text-[9.5px] text-slate-400 mt-1">Check your Gmail / email inbox for the 6-digit confirmation code.</p>
-                          </div>
-                        )}
-
-                        {authMode === 'reset' && (
-                          <div>
-                            <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">
-                              Reset Token / Code
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="e.g. A3F8B2C1"
-                              value={resetTokenInput}
-                              onChange={(e) => setResetTokenInput(e.target.value)}
-                              className="w-full text-xs font-mono font-bold border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50"
-                              required
-                            />
-                          </div>
-                        )}
-
-                        {(authMode === 'login' || authMode === 'signup' || authMode === 'reset') && (
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest">
-                                {authMode === 'reset' ? 'New Password' : 'Password'}
-                              </label>
-                              {authMode === 'login' && (
-                                <button
-                                  type="button"
-                                  onClick={() => { setAuthMode('forgot'); setErrorMsg(''); setSuccessMsg(''); }}
-                                  className="text-[9.5px] font-extrabold text-indigo-600 hover:text-indigo-800 cursor-pointer"
-                                >
-                                  Forgot Password?
-                                </button>
+                              {mode === 'login' ? 'Sign in' : 'Create account'}
+                              {authMode === mode && (
+                                <motion.span
+                                  layoutId="cd-auth-underline"
+                                  className="absolute inset-x-0 -bottom-px h-px bg-ink"
+                                />
                               )}
-                            </div>
-                            <input
-                              type="password"
-                              placeholder="••••••••"
-                              value={passwordInput}
-                              onChange={(e) => setPasswordInput(e.target.value)}
-                              className="w-full text-xs font-semibold border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50"
-                              required
-                            />
-                          </div>
-                        )}
-
-                        {(authMode === 'signup' || authMode === 'reset') && (
-                          <div>
-                            <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">
-                              Confirm {authMode === 'reset' ? 'New Password' : 'Password'}
-                            </label>
-                            <input
-                              type="password"
-                              placeholder="••••••••"
-                              value={confirmPasswordInput}
-                              onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                              className="w-full text-xs font-semibold border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50"
-                              required
-                            />
-                          </div>
-                        )}
-
-                        {successMsg && (
-                          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-[11px] font-semibold">
-                            {successMsg}
-                          </div>
-                        )}
-
-                        {errorMsg && (
-                          <p className="text-[11px] text-red-500 font-semibold">{errorMsg}</p>
-                        )}
+                            </button>
+                          ))}
+                        </div>
 
                         <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="w-full bg-[#1e293b] hover:bg-[#0f172a] disabled:bg-slate-300 text-white font-black text-xs uppercase tracking-widest py-3 px-4 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mt-2 disabled:cursor-not-allowed"
+                          type="button"
+                          onClick={handleDirectGoogleSignIn}
+                          disabled={isGoogleLoading || isSubmitting}
+                          className="mt-6 flex w-full items-center justify-center gap-3 rounded-full border border-line bg-white px-4 py-3 text-[13px] text-ink transition-colors hover:border-ink disabled:opacity-50 cursor-pointer"
                         >
-                          {isSubmitting ? (
-                            <>
-                              <LogIn className="h-4 w-4 animate-spin" /> 
-                              <span>Processing...</span>
-                            </>
+                          {isGoogleLoading ? (
+                            <Loader2 className="h-4 w-4 animate-spin text-stone" />
                           ) : (
-                            <>
-                              <LogIn className="h-4 w-4" /> 
-                              <span>
-                                {authMode === 'login' 
-                                  ? 'Sign In' 
-                                  : authMode === 'signup' 
-                                  ? 'Create Account' 
-                                  : authMode === 'forgot' 
-                                  ? 'Send Password Reset Email' 
-                                  : authMode === 'reset' 
-                                  ? 'Update Password' 
-                                  : 'Verify Email'}
-                              </span>
-                            </>
+                            <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                              <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.62z" />
+                              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                            </svg>
                           )}
+                          <span>{isGoogleLoading ? 'Connecting…' : 'Continue with Google'}</span>
                         </button>
 
-                        {authMode === 'forgot' && (
-                          <p className="text-center text-[10px] text-slate-400">
-                            Already have a reset code?{' '}
-                            <button
-                              type="button"
-                              onClick={() => { setAuthMode('reset'); setErrorMsg(''); }}
-                              className="text-indigo-600 font-bold hover:underline"
-                            >
-                              Enter reset code
-                            </button>
-                          </p>
+                        <div className="my-6 flex items-center gap-4">
+                          <span className="h-px flex-1 bg-line" />
+                          <span className="text-[10px] uppercase tracking-[0.3em] text-stone">or</span>
+                          <span className="h-px flex-1 bg-line" />
+                        </div>
+                      </>
+                    )}
+
+                    {(authMode === 'forgot' || authMode === 'reset' || authMode === 'verify') && (
+                      <button
+                        type="button"
+                        onClick={() => { setAuthMode('login'); resetMessages(); }}
+                        className="mb-6 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-stone transition-colors hover:text-ink cursor-pointer"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5 rotate-180" />
+                        Back to sign in
+                      </button>
+                    )}
+
+                    <form onSubmit={handleLoginSubmit} className="space-y-4">
+                      {authMode === 'signup' && (
+                        <>
+                          <div>
+                            <label className={labelClass}>Full name</label>
+                            <input
+                              type="text"
+                              autoComplete="name"
+                              placeholder="Your name"
+                              value={nameInput}
+                              onChange={(e) => setNameInput(e.target.value)}
+                              className={inputClass}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass}>Phone number</label>
+                            <input
+                              type="tel"
+                              autoComplete="tel"
+                              placeholder="+44 7700 900077"
+                              value={phoneInput}
+                              onChange={(e) => setPhoneInput(e.target.value)}
+                              className={inputClass}
+                              required
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      <div>
+                        <label className={labelClass}>Email</label>
+                        <input
+                          type="email"
+                          autoComplete="email"
+                          placeholder="you@example.com"
+                          value={emailInput}
+                          onChange={(e) => setEmailInput(e.target.value)}
+                          className={inputClass}
+                          required
+                        />
+                      </div>
+
+                      {authMode === 'verify' && (
+                        <div>
+                          <label className={labelClass}>Verification code</label>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            placeholder="••••••"
+                            value={verificationCodeInput}
+                            onChange={(e) => setVerificationCodeInput(e.target.value)}
+                            className={`${inputClass} text-center font-mono text-lg tracking-[0.5em]`}
+                            required
+                          />
+                          <p className="mt-2 text-[12px] text-stone">Check your inbox (and spam folder) for the code.</p>
+                        </div>
+                      )}
+
+                      {authMode === 'reset' && (
+                        <div>
+                          <label className={labelClass}>Reset code</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. A3F8B2C1"
+                            value={resetTokenInput}
+                            onChange={(e) => setResetTokenInput(e.target.value)}
+                            className={`${inputClass} font-mono tracking-widest`}
+                            required
+                          />
+                        </div>
+                      )}
+
+                      {(authMode === 'login' || authMode === 'signup' || authMode === 'reset') && (
+                        <div>
+                          <div className="flex items-baseline justify-between">
+                            <label className={labelClass}>{authMode === 'reset' ? 'New password' : 'Password'}</label>
+                            {authMode === 'login' && (
+                              <button
+                                type="button"
+                                onClick={() => { setAuthMode('forgot'); resetMessages(); }}
+                                className="text-[12px] text-clay underline-offset-4 transition-colors hover:text-clay-dark hover:underline cursor-pointer"
+                              >
+                                Forgot?
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            type="password"
+                            autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                            placeholder="••••••••"
+                            value={passwordInput}
+                            onChange={(e) => setPasswordInput(e.target.value)}
+                            className={inputClass}
+                            required
+                          />
+                        </div>
+                      )}
+
+                      {(authMode === 'signup' || authMode === 'reset') && (
+                        <div>
+                          <label className={labelClass}>Confirm password</label>
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            placeholder="••••••••"
+                            value={confirmPasswordInput}
+                            onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                            className={inputClass}
+                            required
+                          />
+                        </div>
+                      )}
+
+                      {successMsg && (
+                        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-[13px] text-emerald-800 ring-1 ring-emerald-200">
+                          {successMsg}
+                        </div>
+                      )}
+                      {errorMsg && (
+                        <div className="rounded-xl bg-rose-50 px-4 py-3 text-[13px] text-rose-700 ring-1 ring-rose-200">
+                          {errorMsg}
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3.5 text-[11px] uppercase tracking-[0.25em] text-cream transition-colors hover:bg-clay-dark disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Please wait</span>
+                          </>
+                        ) : (
+                          <span>
+                            {authMode === 'login'
+                              ? 'Sign in'
+                              : authMode === 'signup'
+                              ? 'Create account'
+                              : authMode === 'forgot'
+                              ? 'Send reset code'
+                              : authMode === 'reset'
+                              ? 'Update password'
+                              : 'Verify email'}
+                          </span>
                         )}
-                      </form>
-                    </div>
+                      </button>
+
+                      {authMode === 'forgot' && (
+                        <p className="text-center text-[12px] text-stone">
+                          Already have a code?{' '}
+                          <button
+                            type="button"
+                            onClick={() => { setAuthMode('reset'); setErrorMsg(''); }}
+                            className="text-clay underline-offset-4 hover:underline cursor-pointer"
+                          >
+                            Enter it here
+                          </button>
+                        </p>
+                      )}
+                    </form>
                   </div>
                 ) : (
-                  /* LOGGED IN ACCOUNT WORKSPACE PANEL */
-                  <div className="flex flex-col h-full">
-                    {/* Customer Account Summary Header Card */}
-                    <div className="p-4 bg-slate-900 text-white flex flex-col gap-3 shrink-0 rounded-b-xl border-t border-slate-800 shadow-lg">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <span className="text-[9px] text-indigo-300 font-extrabold uppercase tracking-widest">Logged In Member</span>
-                          <h3 className="font-extrabold text-sm text-white mt-0.5">{loggedInCustomer.name}</h3>
-                          <span className="font-mono text-[9.5px] text-slate-400 block mt-0.5">{loggedInCustomer.email}</span>
+                  /* SIGNED-IN PANEL */
+                  <div className="flex flex-1 flex-col">
+                    {/* Profile card */}
+                    <div className="px-7">
+                      <div className="rounded-2xl border border-line bg-white p-5">
+                        <div className="flex items-center gap-4">
+                          <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blush text-2xl text-clay-dark">
+                            {initials}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[15px] text-ink">{loggedInCustomer.name}</p>
+                            <p className="truncate text-[12px] text-stone">{loggedInCustomer.email}</p>
+                          </div>
+                          <button
+                            onClick={onLogout}
+                            className="shrink-0 rounded-full p-2 text-stone transition-colors hover:bg-sand hover:text-ink cursor-pointer"
+                            title="Sign out"
+                            aria-label="Sign out"
+                          >
+                            <LogOut className="h-4 w-4" />
+                          </button>
                         </div>
-                        <button
-                          onClick={onLogout}
-                          className="text-[9.5px] bg-red-950/50 hover:bg-red-900 border border-red-800/60 hover:border-red-650 text-red-300 font-bold py-1 px-2.5 rounded-lg cursor-pointer transition-all"
-                        >
-                          Sign Out
-                        </button>
-                      </div>
 
-                      <div className="grid grid-cols-3 gap-2 border-t border-slate-800 pt-3 text-center">
-                        <div className="bg-slate-800/40 p-2 rounded-lg">
-                          <span className="text-[8px] uppercase tracking-wide text-slate-400 block font-bold">Plan status</span>
-                          <span className="text-[10px] font-extrabold text-indigo-400 block mt-0.5 truncate">{loggedInCustomer.subscriptionStatus}</span>
-                        </div>
-                        <div className="bg-slate-800/40 p-2 rounded-lg">
-                          <span className="text-[8px] uppercase tracking-wide text-slate-400 block font-bold">Total orders</span>
-                          <span className="text-[10px] font-extrabold text-white block mt-0.5">{loggedInCustomer.ordersCount} sessions</span>
-                        </div>
-                        <div className="bg-slate-800/40 p-2 rounded-lg">
-                          <span className="text-[8px] uppercase tracking-wide text-slate-400 block font-bold">Total Spent</span>
-                          <span className="text-[10px] font-extrabold text-emerald-400 block mt-0.5">₹{(Number((loggedInCustomer as any).totalSpent ?? loggedInCustomer.amountSpent ?? 0)).toFixed(2)}</span>
+                        <div className="mt-5 grid grid-cols-3 divide-x divide-line border-t border-line pt-4 text-center">
+                          <div className="px-1">
+                            <p className="font-display text-2xl leading-none text-ink">{loggedInCustomer.ordersCount ?? myOrders.length}</p>
+                            <p className="mt-1.5 text-[9px] uppercase tracking-[0.2em] text-stone">Orders</p>
+                          </div>
+                          <div className="px-1">
+                            <p className="font-display text-2xl leading-none text-ink">
+                              ₹{Number((loggedInCustomer as any).totalSpent ?? loggedInCustomer.amountSpent ?? 0).toFixed(0)}
+                            </p>
+                            <p className="mt-1.5 text-[9px] uppercase tracking-[0.2em] text-stone">Spent</p>
+                          </div>
+                          <div className="min-w-0 px-1">
+                            <p className="font-display truncate text-2xl leading-none text-ink">{loggedInCustomer.subscriptionStatus || '—'}</p>
+                            <p className="mt-1.5 text-[9px] uppercase tracking-[0.2em] text-stone">Plan</p>
+                          </div>
                         </div>
                       </div>
 
                       {onNavigateToPortal && (
                         <button
                           onClick={onNavigateToPortal}
-                          className="w-full bg-[#dfa047] hover:bg-[#c98e3b] text-[#071d37] font-black text-xs uppercase tracking-widest py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm border border-transparent hover:scale-[1.02] active:scale-[0.98]"
+                          className="group mt-3 flex w-full items-center justify-between rounded-full border border-ink px-5 py-3 text-[11px] uppercase tracking-[0.22em] text-ink transition-colors hover:bg-ink hover:text-cream cursor-pointer"
                         >
-                          <span>Open Customer Portal</span>
-                          <ArrowRight className="h-4 w-4 animate-bounce-right" />
+                          <span>View full account</span>
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                         </button>
                       )}
                     </div>
 
-                    {/* Navigation Tabs for the Account drawer */}
-                    <div className="flex border-b border-slate-150 bg-slate-50 p-1 gap-1 shrink-0 overflow-x-auto">
-                      <button
-                        onClick={() => setActiveTab('orders')}
-                        className={`flex-1 min-w-[75px] py-2 text-center text-[10px] font-black uppercase tracking-widest rounded-lg transition-all cursor-pointer ${
-                          activeTab === 'orders' 
-                            ? 'bg-white text-indigo-650 shadow-xs border border-slate-200' 
-                            : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-                        }`}
-                      >
-                        <Package className="h-3 w-3 inline-block mr-1 -mt-0.5 text-slate-500" />
-                        Orders ({myOrders.length})
-                      </button>
-                      <button
-                        onClick={() => setActiveTab('addresses')}
-                        className={`flex-1 min-w-[75px] py-2 text-center text-[10px] font-black uppercase tracking-widest rounded-lg transition-all cursor-pointer ${
-                          activeTab === 'addresses' 
-                            ? 'bg-white text-indigo-650 shadow-xs border border-slate-200' 
-                            : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-                        }`}
-                      >
-                        <MapPin className="h-3 w-3 inline-block mr-1 -mt-0.5 text-slate-500" />
-                        Addresses
-                      </button>
-                      <button
-                        onClick={() => setActiveTab('wishlist')}
-                        className={`flex-1 min-w-[75px] py-2 text-center text-[10px] font-black uppercase tracking-widest rounded-lg transition-all cursor-pointer ${
-                          activeTab === 'wishlist' 
-                            ? 'bg-white text-indigo-650 shadow-xs border border-slate-200' 
-                            : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-                        }`}
-                      >
-                        <Heart className="h-3 w-3 inline-block mr-1 -mt-0.5 text-slate-500" />
-                        Wishlist
-                      </button>
+                    {/* Tabs */}
+                    <div className="sticky top-0 z-10 mt-6 bg-cream px-7">
+                      <div className="grid grid-cols-3 border-b border-line">
+                        {tabs.map(tab => {
+                          const Icon = tab.icon;
+                          const active = activeTab === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              onClick={() => setActiveTab(tab.id)}
+                              className={`relative flex items-center justify-center gap-1.5 pb-3 pt-1 text-[11px] uppercase tracking-[0.18em] transition-colors cursor-pointer ${
+                                active ? 'text-ink' : 'text-stone hover:text-ink'
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                              <span>{tab.label}</span>
+                              {!!tab.count && (
+                                <span className={`rounded-full px-1.5 text-[10px] leading-4 tracking-normal ${active ? 'bg-ink text-cream' : 'bg-sand text-stone'}`}>
+                                  {tab.count}
+                                </span>
+                              )}
+                              {active && (
+                                <motion.span layoutId="cd-tab-underline" className="absolute inset-x-0 -bottom-px h-px bg-ink" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
-                    {/* Tab contents */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                      
-                      {/* 1. ORDERS TAB */}
+                    <div className="flex-1 space-y-3 px-7 py-5">
+                      {/* ORDERS */}
                       {activeTab === 'orders' && (
-                        <div className="space-y-3">
-                          {myOrders.length === 0 ? (
-                            <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                              <Package className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                              <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">No Orders Found</p>
-                              <p className="text-[10px] text-slate-400 mt-1 leading-relaxed max-w-[200px] mx-auto">Place your first order and track its dispatch here instantly.</p>
-                            </div>
-                          ) : (
-                            myOrders.map((order) => {
-                              const isExpanded = expandedOrderId === order.id;
-                              const isSubOrder = Boolean(
-                                order.isSubscription || 
-                                (Array.isArray(order.tags) && order.tags.some(t => t && t.toLowerCase().includes('subscription'))) ||
-                                (Array.isArray(order.items) && order.items.some((i: any) => 
-                                  i && (
-                                    i.isSubscription || 
-                                    String(i.productId || '').startsWith('sub-pack')
-                                  )
-                                ))
-                              );
+                        myOrders.length === 0 ? (
+                          <EmptyState
+                            icon={<ShoppingBag className="h-6 w-6" />}
+                            title="No orders yet"
+                            body="When you place an order, you can follow it here from checkout to your door."
+                          />
+                        ) : (
+                          myOrders.map((order) => {
+                            const isExpanded = expandedOrderId === order.id;
+                            const isSubOrder = Boolean(
+                              order.isSubscription ||
+                              (Array.isArray(order.tags) && order.tags.some(t => t && t.toLowerCase().includes('subscription'))) ||
+                              (Array.isArray(order.items) && order.items.some((i: any) =>
+                                i && (i.isSubscription || String(i.productId || '').startsWith('sub-pack'))
+                              ))
+                            );
+                            const itemCount = order.items.reduce((acc, i) => acc + i.quantity, 0);
 
-                              return (
-                                <div 
-                                  key={order.id} 
-                                  className={`rounded-2xl p-3.5 transition-all shadow-3xs border ${
-                                    isSubOrder
-                                      ? 'bg-gradient-to-r from-indigo-50/80 via-white to-violet-50/50 border-indigo-200/90 hover:border-indigo-300 shadow-xs ring-1 ring-indigo-500/10'
-                                      : 'bg-white border-slate-200/95 hover:border-slate-300'
-                                  }`}
-                                >
-                                  {/* Order Header Summary Row */}
-                                  <div className="flex justify-between items-center gap-2">
-                                    <div className="space-y-0.5">
-                                      <div className="flex flex-wrap items-center gap-1.5">
-                                        <span className="font-extrabold text-xs text-slate-900">{order.id}</span>
-                                        <span className={`text-[8.5px] font-black uppercase py-0.5 px-2 rounded-full leading-none shrink-0 ${
-                                          dispatchStage(order.fulfillmentStatus) === 'exception'
-                                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                            : isProcessing(order.fulfillmentStatus)
-                                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                        }`}>
-                                          {dispatchLabel(order.fulfillmentStatus)}
-                                        </span>
-                                        {isSubOrder && (
-                                          <span className="text-[8.5px] font-black uppercase py-0.5 px-2 rounded-full leading-none shrink-0 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-2xs flex items-center gap-1">
-                                            <RefreshCw className="h-2.5 w-2.5 text-amber-300 animate-spin-slow" />
-                                            Subscription Order
-                                          </span>
-                                        )}
-                                        {Array.isArray(order.tags) && order.tags.includes('Withdrawal Requested') && (
-                                          <span className="text-[8.5px] font-black uppercase py-0.5 px-2 rounded-full leading-none shrink-0 bg-rose-50 text-rose-700 border border-rose-200 animate-pulse">
-                                            Withdrawal Requested
-                                          </span>
-                                        )}
-                                      </div>
-                                      <p className="text-[9.5px] text-slate-400 font-mono">{order.date}</p>
-                                    </div>
-
-                                    <div className="text-right space-y-1">
-                                      <div className="text-xs font-black text-slate-900">₹{(Number(order.total || 0)).toFixed(2)}</div>
-                                      <button
-                                        onClick={() => toggleOrderExpand(order.id)}
-                                        className="text-[9.5px] font-black text-indigo-600 hover:text-indigo-800 uppercase tracking-widest flex items-center gap-0.5 cursor-pointer ml-auto"
-                                      >
-                                        <Eye className="h-3 w-3" />
-                                        <span>{isExpanded ? 'Hide' : 'Details'}</span>
-                                      </button>
-                                    </div>
-                                  </div>
-
-                                  {/* Expandable Order Detail Inner Accordion */}
-                                  <AnimatePresence>
-                                    {isExpanded && (
-                                      <motion.div
-                                        initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: 'auto', opacity: 1 }}
-                                        exit={{ height: 0, opacity: 0 }}
-                                        transition={{ duration: 0.2 }}
-                                        className="overflow-hidden"
-                                      >
-                                        <div className="pt-3.5 mt-3.5 border-t border-slate-100 space-y-3 test-xs">
-                                          {/* Delivery details metadata */}
-                                          <div className="space-y-1 text-[10.5px] bg-slate-50 p-2.5 rounded-xl border border-slate-100 font-medium">
-                                            <span className="text-[8.5px] font-black uppercase tracking-wider text-slate-400 block">Fulfillment Details</span>
-                                            <p className="text-slate-700 leading-tight">📍 Courier: {order.destination}</p>
-                                            <p className="text-slate-500 leading-none mt-1">🚚 Delivery Type: {order.deliveryMethod}</p>
-                                          </div>
-
-                                          {/* Direct Shipment Status Timeline (Real-time tracking) */}
-                                          <div className="bg-slate-50 border border-slate-150 p-3.5 rounded-2xl space-y-3 shadow-3xs">
-                                            <span className="text-[8px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                              <Truck className="h-3 w-3 text-indigo-600 animate-pulse" />
-                                              Live Delivery Tracker
-                                            </span>
-
-                                            <div className="relative pl-5 space-y-4 before:absolute before:left-1.5 before:top-1 before:bottom-1 before:w-0.5 before:bg-slate-250">
-                                              {(() => {
-                                                const stage = dispatchStage(order.fulfillmentStatus);
-                                                const isUnfulfilled = stage === 'processing';
-                                                const isFulfilled = stage === 'dispatched';
-                                                const isDelivered = stage === 'delivered';
-
-                                                const steps = [
-                                                  {
-                                                    label: 'Placed',
-                                                    active: true,
-                                                    completed: true,
-                                                    date: order.date,
-                                                    desc: 'Order received and payment confirmed.'
-                                                  },
-                                                  {
-                                                    label: 'Processing',
-                                                    active: isUnfulfilled,
-                                                    completed: !isUnfulfilled,
-                                                    date: isUnfulfilled ? 'Current step' : 'Prepared',
-                                                    desc: 'Personalization & custom packaging.'
-                                                  },
-                                                  {
-                                                    label: 'Dispatched',
-                                                    active: isFulfilled,
-                                                    completed: isDelivered,
-                                                    date: isUnfulfilled ? 'Pending' : (isFulfilled ? 'Dispatched' : 'Departed hub'),
-                                                    desc: 'Handed over to postal carrier.'
-                                                  },
-                                                  {
-                                                    label: 'Delivered',
-                                                    active: isDelivered,
-                                                    completed: isDelivered,
-                                                    date: isDelivered ? 'Handed over' : 'Pending',
-                                                    desc: 'Safely delivered at destination.'
-                                                  }
-                                                ];
-
-                                                return steps.map((step, sIdx) => (
-                                                  <div key={sIdx} className="relative text-left">
-                                                    <div className={`absolute -left-[18.5px] top-1.5 h-2.5 w-2.5 rounded-full border-2 transition-all flex items-center justify-center ${
-                                                      step.completed
-                                                        ? 'bg-indigo-600 border-indigo-600'
-                                                        : step.active
-                                                        ? 'bg-amber-500 border-amber-500 animate-pulse'
-                                                        : 'bg-white border-slate-300'
-                                                    }`} />
-                                                    <div className="leading-tight">
-                                                      <span className={`text-[10px] font-black uppercase tracking-wider block ${
-                                                        step.completed ? 'text-indigo-950' : step.active ? 'text-amber-600' : 'text-slate-400'
-                                                      }`}>
-                                                        {step.label}
-                                                      </span>
-                                                      <p className="text-[9px] text-slate-500 leading-normal">{step.desc}</p>
-                                                      <span className="text-[8.5px] font-mono text-slate-400 font-semibold mt-0.5 block">{step.date}</span>
-                                                    </div>
-                                                  </div>
-                                                ));
-                                              })()}
-                                            </div>
-                                          </div>
-
-                                          {/* Items List inside accordion */}
-                                          <div className="space-y-2">
-                                            <span className="text-[8.5px] font-black uppercase tracking-wider text-slate-400 block">Custom Products ({order.items.reduce((acc, i) => acc + i.quantity, 0)})</span>
-                                            <div className="divide-y divide-slate-100 border border-slate-150 rounded-xl overflow-hidden bg-slate-50/50">
-                                              {order.items.map((item, id) => {
-                                                const matchingProduct = allProducts.find(p => p.id === item.productId);
-                                                return (
-                                                  <div key={id} className="p-2 flex gap-2.5 items-center justify-between text-[11px] leading-tight bg-white">
-                                                    <div className="flex gap-2 items-center min-w-0">
-                                                      {item.productId && (item.productId.startsWith('sub-pack-') || item.productId.includes('sub-pack')) ? (
-                                                        <SubscriptionIcon planName={item.productTitle} className="!w-8 !h-8 rounded-lg" />
-                                                      ) : (
-                                                        <img 
-                                                          src={matchingProduct?.image || item.image} 
-                                                          className="w-8 h-8 rounded-lg object-contain border border-slate-150 bg-slate-50 shrink-0" 
-                                                          alt="" 
-                                                          referrerPolicy="no-referrer"
-                                                        />
-                                                      )}
-                                                      <div className="min-w-0">
-                                                        <p className="font-bold text-slate-800">{item.productTitle}</p>
-                                                        <p className="text-slate-400 text-[9.5px] font-mono whitespace-nowrap">Qty: {item.quantity} × ₹{(Number(item.price || 0)).toFixed(2)}</p>
-                                                      </div>
-                                                    </div>
-                                                    <span className="font-bold text-slate-900 shrink-0 select-none">₹{(Number((item.price || 0) * (item.quantity || 1))).toFixed(2)}</span>
-                                                  </div>
-                                                );
-                                              })}
-                                            </div>
-                                          </div>
-
-                                        </div>
-                                      </motion.div>
-                                    )}
-                                  </AnimatePresence>
-                                </div>
-                              );
-                            })
-                          )}
-                        </div>
-                      )}
-
-                      {/* 2. ADDRESSES TAB */}
-                      {activeTab === 'addresses' && (
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center bg-slate-50/80 p-3 rounded-xl border border-slate-150 shrink-0">
-                            <span className="text-[10px] text-slate-500 font-extrabold uppercase tracking-wide">Saved delivery points</span>
-                            <button
-                              onClick={() => setShowAddressForm(!showAddressForm)}
-                              className="text-[10px] text-indigo-650 hover:text-indigo-850 font-black uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                              <span>{showAddressForm ? 'Cancel' : 'Add New'}</span>
-                            </button>
-                          </div>
-
-                          {showAddressForm && (
-                            <form 
-                              onSubmit={handleAddAddressSubmit} 
-                              className="bg-indigo-50/30 p-3.5 rounded-xl border border-indigo-150/50 space-y-2.5 animate-fadeIn"
-                            >
-                              <h4 className="text-[9.5px] font-black uppercase tracking-widest text-[#1e293b]">Enter Shipping Address</h4>
-                              <input
-                                type="text"
-                                placeholder="e.g. 52 Wardour St, London, W1D 4JD, United Kingdom"
-                                value={newStreetAddress}
-                                onChange={(e) => setNewStreetAddress(e.target.value)}
-                                className="w-full text-xs font-semibold border border-slate-200 p-2.5 rounded-xl bg-white focus:ring-1 focus:ring-indigo-650"
-                                required
-                              />
-                              <div className="flex justify-end gap-1.5 text-xs">
+                            return (
+                              <div key={order.id} className="overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(31,26,23,0.18)]">
                                 <button
                                   type="button"
-                                  onClick={() => setShowAddressForm(false)}
-                                  className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-1 px-3 rounded-lg text-[9.5px] uppercase cursor-pointer"
+                                  onClick={() => toggleOrderExpand(order.id)}
+                                  className="flex w-full items-center gap-3 p-4 text-left cursor-pointer"
+                                  aria-expanded={isExpanded}
                                 >
-                                  Cancel
-                                </button>
-                                <button
-                                  type="submit"
-                                  className="bg-[#1e293b] hover:bg-[#0f172a] text-white font-black py-1 px-3.5 rounded-lg text-[9.5px] uppercase tracking-wider cursor-pointer"
-                                >
-                                  Save Address
-                                </button>
-                              </div>
-                            </form>
-                          )}
-
-                          <div className="space-y-2">
-                            {loggedInCustomer.addresses.length === 0 ? (
-                              <p className="text-[11px] text-slate-400 text-center py-4">No registered addresses found. Add one above!</p>
-                            ) : (
-                              loggedInCustomer.addresses.map((address, idx) => (
-                                <div 
-                                  key={idx} 
-                                  className="bg-white border border-slate-200/90 hover:border-slate-350 p-3.5 rounded-2xl relative transition-all flex justify-between gap-3 items-start"
-                                >
-                                  <div className="space-y-1">
-                                    <span className="text-[8px] font-black uppercase tracking-widest text-indigo-650 bg-indigo-50 px-1.5 py-0.5 rounded leading-none">
-                                      {idx === 0 ? 'Primary Address' : 'Secondary Address'}
-                                    </span>
-                                    <p className="text-[11px] font-semibold text-slate-700 leading-relaxed pt-1 pr-6">{address}</p>
+                                  <div className="flex -space-x-3">
+                                    {order.items.slice(0, 3).map((item, i) => {
+                                      const p = allProducts.find(pr => pr.id === item.productId);
+                                      const src = p?.image || item.image;
+                                      return src ? (
+                                        <img
+                                          key={i}
+                                          src={src}
+                                          alt=""
+                                          referrerPolicy="no-referrer"
+                                          className="h-11 w-11 rounded-xl border-2 border-white bg-sand object-cover"
+                                        />
+                                      ) : (
+                                        <span key={i} className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-white bg-sand text-stone">
+                                          <Package className="h-4 w-4" />
+                                        </span>
+                                      );
+                                    })}
                                   </div>
 
-                                  {idx > 0 && (
-                                    <button
-                                      onClick={() => onRemoveAddress(idx)}
-                                      className="text-red-500 hover:text-red-700 p-1 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                                      title="Delete shipping address"
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2">
+                                      <span className="truncate text-[13px] text-ink">{order.id}</span>
+                                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ring-1 ${statusPillClass(order.fulfillmentStatus)}`}>
+                                        {dispatchLabel(order.fulfillmentStatus)}
+                                      </span>
+                                    </div>
+                                    <p className="mt-0.5 text-[12px] text-stone">
+                                      {order.date} · {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                                    </p>
+                                  </div>
+
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    <span className="text-[14px] text-ink">₹{Number(order.total || 0).toFixed(2)}</span>
+                                    <ChevronDown className={`h-4 w-4 text-stone transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                                  </div>
+                                </button>
+
+                                {(isSubOrder || (Array.isArray(order.tags) && order.tags.includes('Withdrawal Requested'))) && (
+                                  <div className="-mt-1 flex flex-wrap gap-1.5 px-4 pb-3">
+                                    {isSubOrder && (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[10px] text-cream">
+                                        <RefreshCw className="h-2.5 w-2.5" />
+                                        Subscription
+                                      </span>
+                                    )}
+                                    {Array.isArray(order.tags) && order.tags.includes('Withdrawal Requested') && (
+                                      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] text-rose-700 ring-1 ring-rose-200">
+                                        Withdrawal requested
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+
+                                <AnimatePresence initial={false}>
+                                  {isExpanded && (
+                                    <motion.div
+                                      initial={{ height: 0, opacity: 0 }}
+                                      animate={{ height: 'auto', opacity: 1 }}
+                                      exit={{ height: 0, opacity: 0 }}
+                                      transition={{ duration: 0.25, ease: 'easeOut' }}
+                                      className="overflow-hidden"
                                     >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
+                                      <div className="space-y-5 border-t border-line bg-cream/40 p-4">
+                                        {/* Tracking timeline */}
+                                        <div>
+                                          <p className="mb-3 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-stone">
+                                            <Truck className="h-3.5 w-3.5" /> Tracking
+                                          </p>
+                                          {(() => {
+                                            const stage = dispatchStage(order.fulfillmentStatus);
+                                            const isUnfulfilled = stage === 'processing';
+                                            const isFulfilled = stage === 'dispatched';
+                                            const isDelivered = stage === 'delivered';
+                                            const steps = [
+                                              { label: 'Placed', active: false, completed: true, date: order.date },
+                                              { label: 'Processing', active: isUnfulfilled, completed: !isUnfulfilled, date: isUnfulfilled ? 'In progress' : 'Done' },
+                                              { label: 'Dispatched', active: isFulfilled, completed: isDelivered, date: isUnfulfilled ? 'Pending' : isFulfilled ? 'On its way' : 'Done' },
+                                              { label: 'Delivered', active: false, completed: isDelivered, date: isDelivered ? 'Delivered' : 'Pending' },
+                                            ];
+                                            return (
+                                              <ol className="relative grid grid-cols-4">
+                                                <span className="absolute left-[12.5%] right-[12.5%] top-[5px] h-px bg-line" />
+                                                {steps.map((step) => (
+                                                  <li key={step.label} className="relative flex flex-col items-center text-center">
+                                                    <span className={`relative z-10 h-[11px] w-[11px] rounded-full border-2 ${
+                                                      step.completed
+                                                        ? 'border-clay bg-clay'
+                                                        : step.active
+                                                        ? 'border-clay bg-cream ring-4 ring-clay/15'
+                                                        : 'border-line bg-white'
+                                                    }`} />
+                                                    <span className={`mt-2 text-[11px] ${step.completed || step.active ? 'text-ink' : 'text-stone/70'}`}>{step.label}</span>
+                                                    <span className="mt-0.5 text-[10px] text-stone">{step.date}</span>
+                                                  </li>
+                                                ))}
+                                              </ol>
+                                            );
+                                          })()}
+                                        </div>
+
+                                        {(order.destination || order.deliveryMethod) && (
+                                          <div className="grid grid-cols-2 gap-3 text-[12px]">
+                                            {order.destination && (
+                                              <div>
+                                                <p className="text-[10px] uppercase tracking-[0.2em] text-stone">Ship to</p>
+                                                <p className="mt-1 text-ink">{order.destination}</p>
+                                              </div>
+                                            )}
+                                            {order.deliveryMethod && (
+                                              <div>
+                                                <p className="text-[10px] uppercase tracking-[0.2em] text-stone">Delivery</p>
+                                                <p className="mt-1 text-ink">{order.deliveryMethod}</p>
+                                              </div>
+                                            )}
+                                          </div>
+                                        )}
+
+                                        {/* Items */}
+                                        <div>
+                                          <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-stone">Items</p>
+                                          <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+                                            {order.items.map((item, idx) => {
+                                              const matchingProduct = allProducts.find(p => p.id === item.productId);
+                                              const isSubPack = !!item.productId && item.productId.includes('sub-pack');
+                                              return (
+                                                <li key={idx} className="flex items-center gap-3 p-3">
+                                                  {isSubPack ? (
+                                                    <SubscriptionIcon planName={item.productTitle} className="!h-10 !w-10 rounded-lg" />
+                                                  ) : (
+                                                    <img
+                                                      src={matchingProduct?.image || item.image}
+                                                      className="h-10 w-10 shrink-0 rounded-lg bg-sand object-cover"
+                                                      alt=""
+                                                      referrerPolicy="no-referrer"
+                                                    />
+                                                  )}
+                                                  <div className="min-w-0 flex-1">
+                                                    <p className="truncate text-[13px] text-ink">{item.productTitle}</p>
+                                                    <p className="text-[11px] text-stone">{item.quantity} × ₹{Number(item.price || 0).toFixed(2)}</p>
+                                                  </div>
+                                                  <span className="shrink-0 text-[13px] text-ink">
+                                                    ₹{Number((item.price || 0) * (item.quantity || 1)).toFixed(2)}
+                                                  </span>
+                                                </li>
+                                              );
+                                            })}
+                                          </ul>
+                                        </div>
+                                      </div>
+                                    </motion.div>
                                   )}
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </div>
+                                </AnimatePresence>
+                              </div>
+                            );
+                          })
+                        )
                       )}
 
-                      {/* 3. WISHLIST TAB */}
-                      {activeTab === 'wishlist' && (
-                        <div className="space-y-3">
-                          {(!loggedInCustomer?.wishlist || !Array.isArray(loggedInCustomer.wishlist) || loggedInCustomer.wishlist.length === 0) ? (
-                            <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                              <Heart className="h-8 w-8 text-neutral-300 mx-auto mb-2" />
-                              <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Empty Wishlist</p>
-                              <p className="text-[10px] text-slate-400 mt-1 leading-relaxed max-w-[200px] mx-auto">Click the hearts on our product lists to save your favorite flavors here!</p>
+                      {/* ADDRESSES */}
+                      {activeTab === 'addresses' && (
+                        <>
+                          {loggedInCustomer.addresses.length === 0 && !showAddressForm && (
+                            <EmptyState
+                              icon={<MapPin className="h-6 w-6" />}
+                              title="No saved addresses"
+                              body="Save an address to check out faster next time."
+                            />
+                          )}
+
+                          {loggedInCustomer.addresses.map((address, idx) => (
+                            <div key={idx} className="group flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
+                              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sand text-clay">
+                                <MapPin className="h-4 w-4" />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                {idx === 0 && (
+                                  <span className="mb-1 inline-block rounded-full bg-blush px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] text-clay-dark">
+                                    Default
+                                  </span>
+                                )}
+                                <p className="text-[13px] leading-relaxed text-ink">{address}</p>
+                              </div>
+                              {idx > 0 && (
+                                <button
+                                  onClick={() => onRemoveAddress(idx)}
+                                  className="shrink-0 rounded-full p-1.5 text-stone opacity-60 transition-all hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100 cursor-pointer"
+                                  title="Remove address"
+                                  aria-label="Remove address"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
                             </div>
-                          ) : (
-                            <div className="grid grid-cols-1 gap-2.5">
-                              {(loggedInCustomer.wishlist || []).map((productId, wIdx) => {
-                                const pidStr = String(productId || '').trim().toLowerCase();
-                                const prod = allProducts.find(p => p && (
-                                  String(p.id || '').toLowerCase() === pidStr || 
-                                  (p.slug && String(p.slug).toLowerCase() === pidStr) || 
-                                  (p.title && String(p.title).toLowerCase() === pidStr) ||
-                                  (p.concreteVariantId && String(p.concreteVariantId).toLowerCase() === pidStr) ||
-                                  (p.concreteVariants && p.concreteVariants.some(v => v && ((v.id && String(v.id || '').toLowerCase() === pidStr) || (v.name && String(v.name || '').toLowerCase() === pidStr))))
-                                ));
-                                if (!prod) return null;
-                                const displayTitle = getWishlistProductTitle(prod, String(productId));
+                          ))}
 
-                                return (
-                                  <div 
-                                    key={`cd-wish-${prod.id}-${wIdx}`} 
-                                    className="bg-white border border-slate-200 p-3 rounded-2xl flex gap-3 items-center justify-between"
+                          <AnimatePresence initial={false}>
+                            {showAddressForm ? (
+                              <motion.form
+                                key="address-form"
+                                initial={{ opacity: 0, y: -6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                onSubmit={handleAddAddressSubmit}
+                                className="space-y-3 rounded-2xl border border-line bg-white p-4"
+                              >
+                                <label className={labelClass}>New address</label>
+                                <textarea
+                                  rows={3}
+                                  autoFocus
+                                  placeholder="Street, city, postcode, country"
+                                  value={newStreetAddress}
+                                  onChange={(e) => setNewStreetAddress(e.target.value)}
+                                  className={`${inputClass} resize-none`}
+                                  required
+                                />
+                                <div className="flex justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowAddressForm(false)}
+                                    className="rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-stone transition-colors hover:text-ink cursor-pointer"
                                   >
-                                    <div className="flex gap-2.5 items-center min-w-0">
-                                      <img 
-                                        src={prod.image} 
-                                        className="w-10 h-10 object-contain tracking-wide border border-slate-100 bg-slate-50 shrink-0 rounded-xl" 
-                                        alt="" 
-                                        referrerPolicy="no-referrer"
-                                      />
-                                      <div className="min-w-0">
-                                        <p className="text-[9.5px] text-slate-400 uppercase font-black tracking-wider leading-none">{prod.vendor}</p>
-                                        <p className="font-bold text-slate-800 text-[11px] truncate mt-0.5 leading-tight" title={displayTitle}>{displayTitle}</p>
-                                        <p className="text-xs text-indigo-700 font-extrabold mt-0.5">₹{(Number(prod.price || 0)).toFixed(2)}</p>
-                                      </div>
-                                    </div>
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="submit"
+                                    className="rounded-full bg-ink px-5 py-2 text-[11px] uppercase tracking-[0.2em] text-cream transition-colors hover:bg-clay-dark cursor-pointer"
+                                  >
+                                    Save
+                                  </button>
+                                </div>
+                              </motion.form>
+                            ) : (
+                              <button
+                                key="address-add"
+                                onClick={() => setShowAddressForm(true)}
+                                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line py-4 text-[11px] uppercase tracking-[0.2em] text-stone transition-colors hover:border-ink hover:text-ink cursor-pointer"
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                                Add address
+                              </button>
+                            )}
+                          </AnimatePresence>
+                        </>
+                      )}
 
-                                    <div className="flex flex-col gap-1 items-end shrink-0">
+                      {/* WISHLIST */}
+                      {activeTab === 'wishlist' && (
+                        wishlistCount === 0 ? (
+                          <EmptyState
+                            icon={<Heart className="h-6 w-6" />}
+                            title="Your wishlist is empty"
+                            body="Tap the heart on any product to save it here for later."
+                          />
+                        ) : (
+                          <div className="grid grid-cols-1 gap-3">
+                            {(loggedInCustomer.wishlist || []).map((productId, wIdx) => {
+                              const pidStr = String(productId || '').trim().toLowerCase();
+                              const prod = allProducts.find(p => p && (
+                                String(p.id || '').toLowerCase() === pidStr ||
+                                (p.slug && String(p.slug).toLowerCase() === pidStr) ||
+                                (p.title && String(p.title).toLowerCase() === pidStr) ||
+                                (p.concreteVariantId && String(p.concreteVariantId).toLowerCase() === pidStr) ||
+                                (p.concreteVariants && p.concreteVariants.some(v => v && ((v.id && String(v.id || '').toLowerCase() === pidStr) || (v.name && String(v.name || '').toLowerCase() === pidStr))))
+                              ));
+                              if (!prod) return null;
+                              const displayTitle = getWishlistProductTitle(prod, String(productId));
+
+                              return (
+                                <div key={`cd-wish-${prod.id}-${wIdx}`} className="group flex gap-4 rounded-2xl border border-line bg-white p-3">
+                                  <img
+                                    src={prod.image}
+                                    className="h-24 w-20 shrink-0 rounded-xl bg-sand object-cover"
+                                    alt=""
+                                    referrerPolicy="no-referrer"
+                                  />
+                                  <div className="flex min-w-0 flex-1 flex-col py-0.5">
+                                    {prod.vendor && (
+                                      <p className="text-[10px] uppercase tracking-[0.2em] text-stone">{prod.vendor}</p>
+                                    )}
+                                    <p className="font-display mt-0.5 line-clamp-2 text-[18px] leading-tight text-ink" title={displayTitle}>{displayTitle}</p>
+                                    <p className="mt-1 text-[13px] text-ink">₹{Number(prod.price || 0).toFixed(2)}</p>
+                                    <div className="mt-auto flex items-center gap-2 pt-2">
                                       <button
                                         onClick={() => {
                                           onAddToCart(prod, 1);
-                                          onClose(); // Auto close the customer drawer to focus on cart selection
-                                          setTimeout(() => {
-                                            onOpenCart();
-                                          }, 350);
+                                          onClose();
+                                          setTimeout(() => { onOpenCart(); }, 350);
                                         }}
-                                        className="text-[9px] font-black uppercase bg-indigo-600 hover:bg-indigo-700 text-white py-1 px-2 rounded-lg flex items-center gap-0.5 transition-colors cursor-pointer select-none"
+                                        className="flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[10px] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-clay-dark cursor-pointer"
                                       >
-                                        <Plus className="h-2.5 w-2.5" /> Bag
+                                        <ShoppingBag className="h-3 w-3" /> Add to bag
                                       </button>
-                                      
                                       <button
                                         onClick={() => onUpdateWishlist(String(productId), 'remove')}
-                                        className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition-colors cursor-pointer"
-                                        title="Remove item"
+                                        className="rounded-full p-1.5 text-stone transition-colors hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                                        title="Remove from wishlist"
+                                        aria-label="Remove from wishlist"
                                       >
-                                        <Trash2 className="h-3 w-3" />
+                                        <Trash2 className="h-3.5 w-3.5" />
                                       </button>
                                     </div>
                                   </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )
                       )}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Secure Footer Checkout Indicator badge */}
-              <div className="p-4 border-t border-slate-150 bg-slate-50/80 text-center flex items-center justify-center gap-1.5 text-[10px] text-slate-400 font-bold select-none">
-                <ShieldCheck className="h-3.5 w-3.5 text-indigo-500" />
-                <span>Ecommerce Store End-to-End SSL Authenticated Session</span>
+              {/* Footer */}
+              <div className="flex items-center justify-center gap-1.5 border-t border-line px-7 py-4 text-[11px] text-stone select-none">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Secure, encrypted session</span>
               </div>
             </motion.div>
           </div>
@@ -1079,5 +1083,15 @@ export default function CustomerDrawer({
       )}
     </AnimatePresence>
     </>
+  );
+}
+
+function EmptyState({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sand text-clay">{icon}</span>
+      <p className="font-display mt-4 text-2xl text-ink">{title}</p>
+      <p className="mt-1.5 max-w-[240px] text-[13px] leading-relaxed text-stone">{body}</p>
+    </div>
   );
 }
