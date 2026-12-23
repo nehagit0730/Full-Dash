@@ -120,6 +120,97 @@ router.post('/check-references', async (req: Request, res: Response) => {
   }
 });
 
+// ── Direct (browser → Cloudinary) uploads ──────────────────────────────────
+// Serverless hosts cap request bodies (Vercel: ~4.5 MB), so large files cannot
+// pass through this server. Instead the browser asks for a signature here
+// (a tiny request), sends the file straight to Cloudinary, then registers the
+// result below so it appears in the file library. The API secret never leaves
+// the server.
+
+// POST /api/media/sign-upload  { folder?, resourceType? }
+router.post('/sign-upload', async (req: Request, res: Response) => {
+  try {
+    if (!(await ensureCloudinaryConfigured())) {
+      return res.status(400).json({
+        error: 'Large uploads need Cloudinary. Add the cloud name, API key and API secret in Admin → Settings → Integrations → Cloudinary.',
+        code: 'CLOUDINARY_NOT_CONFIGURED'
+      });
+    }
+    const folder = String(req.body?.folder || 'storefront_media').replace(/[^a-zA-Z0-9_\-/]/g, '') || 'storefront_media';
+    const rt = String(req.body?.resourceType || 'auto');
+    const resourceType = ['image', 'video', 'raw', 'auto'].includes(rt) ? rt : 'auto';
+    const timestamp = Math.round(Date.now() / 1000);
+    // Every parameter sent to Cloudinary except file, api_key, resource_type
+    // and cloud_name must be part of the signature.
+    const params = { folder, timestamp, unique_filename: 'true', use_filename: 'true' };
+    const { getCloudinaryClient } = await import('../services/cloudinary');
+    const client = getCloudinaryClient();
+    const signature = client.utils.api_sign_request(params, process.env.CLOUDINARY_API_SECRET as string);
+    res.json({
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+      apiKey: process.env.CLOUDINARY_API_KEY,
+      resourceType,
+      signature,
+      ...params
+    });
+  } catch (err: any) {
+    console.error('[Media API] sign-upload failed:', err?.message || err);
+    res.status(500).json({ error: err?.message || 'Could not prepare the upload.' });
+  }
+});
+
+// POST /api/media/register  { public_id, secure_url, resource_type, format, bytes, width, height, folder, fileName, mimeType }
+router.post('/register', async (req: Request, res: Response) => {
+  try {
+    const b = req.body || {};
+    const url = String(b.secure_url || b.url || '');
+    if (!/^https:\/\/res\.cloudinary\.com\//.test(url)) {
+      return res.status(400).json({ error: 'Only Cloudinary uploads can be registered.' });
+    }
+    const bytes = Number(b.bytes) || 0;
+    const displaySize = bytes > 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+    const fileName = String(b.fileName || b.original_filename || b.public_id || 'Uploaded Asset');
+    const resourceType = String(b.resource_type || 'image');
+    const mimeType = String(b.mimeType || (resourceType === 'video' ? 'video/mp4' : 'image/png'));
+    const entry: any = {
+      id: `file_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      publicId: b.public_id ? String(b.public_id) : undefined,
+      url,
+      secureUrl: url,
+      resourceType,
+      format: b.format ? String(b.format) : undefined,
+      width: Number(b.width) || null,
+      height: Number(b.height) || null,
+      fileSize: displaySize,
+      size: displaySize,
+      folder: b.folder ? String(b.folder) : 'storefront_media',
+      originalFilename: fileName,
+      fileName,
+      altText: fileName.split('.')[0] || 'Uploaded Media Asset',
+      dateAdded: new Date().toISOString().split('T')[0],
+      references: 'Direct Upload',
+      mimeType
+    };
+    let saved = entry;
+    try {
+      saved = await prisma.fileEntry.create({ data: entry });
+    } catch (dbErr: any) {
+      console.warn('[Media API] register: FileEntry table write failed, keeping store copy only:', dbErr?.message);
+    }
+    try {
+      const currentFiles = await fetchResource('files');
+      const currentArr = Array.isArray(currentFiles) ? currentFiles : [];
+      await saveResource('files', [saved, ...currentArr.filter((f: any) => f && f.url !== saved.url)]);
+    } catch (sErr) {
+      console.warn('[Media API] register: store sync error:', sErr);
+    }
+    res.json({ success: true, file: saved, url: saved.url, id: saved.id, publicId: saved.publicId });
+  } catch (err: any) {
+    console.error('[Media API] register failed:', err?.message || err);
+    res.status(500).json({ error: err?.message || 'Could not record the uploaded file.' });
+  }
+});
+
 // POST /api/media/upload - Single or multiple file upload to Cloudinary
 router.post('/upload', upload.single('file'), async (req: Request, res: Response) => {
   try {

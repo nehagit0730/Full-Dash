@@ -4,6 +4,86 @@ import { Upload, X, Image as ImageIcon, HardDrive, Search, Check, FolderOpen, Pl
 import { cleanMediaUrl } from '../utils/mediaUtils';
 import { FileEntry } from '../types';
 
+/** Largest file accepted at all (Cloudinary's per-file limit on most plans). */
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+/** Above this, files skip the server: serverless hosts reject bigger bodies (Vercel ~4.5 MB). */
+const SERVER_UPLOAD_LIMIT_BYTES = 4 * 1024 * 1024;
+/** Cloudinary chunked-upload piece size (must be ≥ 5 MB except the last). */
+const CHUNK_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Uploads a file from the browser straight to Cloudinary, in chunks, using a
+ * signature from this server (the API secret never reaches the browser), then
+ * records it in the file library. Throws with a readable message on failure.
+ */
+async function uploadDirectToCloudinary(
+  file: File,
+  resourceType: 'video' | 'auto',
+  onProgress: (pct: number) => void
+): Promise<{ url: string; file: FileEntry | null }> {
+  const signRes = await fetch('/api/media/sign-upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ folder: 'storefront_media', resourceType })
+  });
+  const sign = await signRes.json().catch(() => null);
+  if (!signRes.ok || !sign?.signature) {
+    throw new Error((sign && sign.error) || `Could not start the upload (HTTP ${signRes.status}). Check that you are still signed in.`);
+  }
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${sign.cloudName}/${sign.resourceType}/upload`;
+  const uploadId = `up_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const total = file.size;
+  let result: any = null;
+
+  for (let start = 0; start < total; start += CHUNK_BYTES) {
+    const end = Math.min(start + CHUNK_BYTES, total);
+    const form = new FormData();
+    form.append('file', file.slice(start, end), file.name);
+    form.append('api_key', sign.apiKey);
+    form.append('timestamp', String(sign.timestamp));
+    form.append('signature', sign.signature);
+    form.append('folder', sign.folder);
+    form.append('use_filename', sign.use_filename);
+    form.append('unique_filename', sign.unique_filename);
+
+    result = await new Promise<any>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', endpoint);
+      xhr.setRequestHeader('X-Unique-Upload-Id', uploadId);
+      xhr.setRequestHeader('Content-Range', `bytes ${start}-${end - 1}/${total}`);
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable) onProgress(Math.min(99, Math.round(((start + e.loaded) / total) * 100)));
+      };
+      xhr.onload = () => {
+        let body: any = null;
+        try { body = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+        else reject(new Error(body?.error?.message ? `Cloudinary: ${body.error.message}` : `Cloudinary rejected the upload (HTTP ${xhr.status}).`));
+      };
+      xhr.onerror = () => reject(new Error('The connection to Cloudinary failed. Check your internet connection and try again.'));
+      xhr.send(form);
+    });
+  }
+
+  if (!result?.secure_url) throw new Error('Cloudinary did not return the uploaded file.');
+  onProgress(100);
+
+  // Record it in the file library. The upload itself already succeeded, so a
+  // failure here still returns the URL.
+  let entry: FileEntry | null = null;
+  try {
+    const regRes = await fetch('/api/media/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...result, fileName: file.name, mimeType: file.type })
+    });
+    if (regRes.ok) entry = (await regRes.json())?.file || null;
+  } catch { /* library entry is optional */ }
+
+  return { url: result.secure_url, file: entry };
+}
+
 /** Longest side, in pixels, an uploaded photo is resized to. */
 const MAX_IMAGE_DIMENSION = 2560;
 /** Photos smaller than this are uploaded untouched. */
@@ -273,13 +353,39 @@ export default function ImageUploadInput({
       setUploadStatus(`Optimising ${file.name}...`);
       file = await shrinkImageForUpload(file);
     }
-    setUploadStatus(`Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)}MB)...`);
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      if (isForModal) setIsModalUploading(false);
+      else setIsUploading(false);
+      setUploadStatus(null);
+      alert(`${file.name} is ${sizeMb} MB. The largest file you can upload is ${MAX_UPLOAD_BYTES / (1024 * 1024)} MB — please compress it and try again.`);
+      return;
+    }
+    setUploadStatus(`Uploading ${file.name} (${sizeMb}MB)...`);
 
     let finalUrl = '';
     let returnedEntry: FileEntry | null = null;
+    let directError = '';
 
-    // 1. Try Multipart Cloudinary Upload
-    try {
+    // 0. Large files go straight from the browser to Cloudinary, because the
+    //    host rejects big request bodies before they reach this server.
+    if (file.size > SERVER_UPLOAD_LIMIT_BYTES) {
+      try {
+        const result = await uploadDirectToCloudinary(file, isVid ? 'video' : 'auto', pct =>
+          setUploadStatus(`Uploading ${file.name} (${sizeMb}MB) — ${pct}%`)
+        );
+        finalUrl = result.url;
+        returnedEntry = result.file;
+      } catch (err: any) {
+        directError = err?.message || String(err);
+        console.warn('[Direct Cloudinary upload failed]', err);
+      }
+    }
+
+    // 1. Try Multipart Cloudinary Upload (through this server)
+    //    Also the route for large files when direct upload is unavailable:
+    //    that still works where the host has no body limit (e.g. localhost).
+    if (!finalUrl) try {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('folder', 'storefront_media');
@@ -303,7 +409,7 @@ export default function ImageUploadInput({
     // 2. Fallback: send the file as base64 to the server, which stores it and
     // returns a URL. The base64 text itself is never used as the image value:
     // embedded in a page it made every page save too large to go through.
-    if (!finalUrl) {
+    if (!finalUrl && file.size <= SERVER_UPLOAD_LIMIT_BYTES) {
       await new Promise<void>((resolve) => {
         const reader = new FileReader();
         reader.onload = async () => {
@@ -334,9 +440,10 @@ export default function ImageUploadInput({
 
     if (!finalUrl) {
       alert(
-        `Could not upload ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB). ` +
-        'Files over about 4 MB cannot be uploaded on the live site; use a smaller file or paste a link to it. ' +
-        'Also check that you are still signed in.'
+        `Could not upload ${file.name} (${sizeMb} MB).\n\n` +
+        (directError
+          ? directError
+          : 'Check your connection and that you are still signed in, then try again.')
       );
       return;
     }
