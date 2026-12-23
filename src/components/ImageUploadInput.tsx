@@ -4,6 +4,53 @@ import { Upload, X, Image as ImageIcon, HardDrive, Search, Check, FolderOpen, Pl
 import { cleanMediaUrl } from '../utils/mediaUtils';
 import { FileEntry } from '../types';
 
+/** Longest side, in pixels, an uploaded photo is resized to. */
+const MAX_IMAGE_DIMENSION = 2560;
+/** Photos smaller than this are uploaded untouched. */
+const SHRINK_THRESHOLD_BYTES = 1.5 * 1024 * 1024;
+
+/**
+ * Resizes and re-encodes a large photo in the browser so it fits through the
+ * host's request-size limit. Vector, animated and small images are returned
+ * unchanged, as is anything the browser cannot decode or that would not get
+ * smaller.
+ */
+async function shrinkImageForUpload(file: File): Promise<File> {
+  if (file.size <= SHRINK_THRESHOLD_BYTES) return file;
+  if (/svg|gif/i.test(file.type) || /\.(svg|gif)$/i.test(file.name)) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    const width = Math.round(bitmap.width * scale);
+    const height = Math.round(bitmap.height * scale);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+
+    // PNGs may rely on transparency, so they stay lossless-capable as WebP.
+    const keepsAlpha = /png|webp/i.test(file.type);
+    const type = keepsAlpha ? 'image/webp' : 'image/jpeg';
+    let blob: Blob | null = null;
+    for (const quality of [0.85, 0.75, 0.65]) {
+      blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality));
+      if (blob && blob.size <= 3.5 * 1024 * 1024) break;
+    }
+    if (!blob || blob.size >= file.size) return file;
+
+    const ext = type === 'image/webp' ? 'webp' : 'jpg';
+    const name = file.name.replace(/\.[^.]+$/, '') + '.' + ext;
+    return new globalThis.File([blob], name, { type, lastModified: Date.now() });
+  } catch {
+    return file;
+  }
+}
+
 export function isVideoUrl(url?: string, mimeType?: string, fileName?: string, resourceType?: string): boolean {
   if (resourceType === 'video' || resourceType === 'video/mp4') return true;
   if (mimeType && (mimeType.startsWith('video/') || mimeType.includes('mp4') || mimeType.includes('webm') || mimeType.includes('quicktime') || mimeType.includes('video'))) return true;
@@ -198,7 +245,8 @@ export default function ImageUploadInput({
     fetchFiles();
   };
 
-  const processFile = async (file: File, isForModal = false) => {
+  const processFile = async (originalFile: File, isForModal = false) => {
+    let file = originalFile;
     const isVid = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogg|avi|mkv)$/i.test(file.name);
     const isImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|svg|gif|avif|ico|heic|bmp)$/i.test(file.name);
     const isDoc = file.type.includes('pdf') || /\.(pdf|doc|docx|csv|xlsx|zip|txt)$/i.test(file.name);
@@ -218,6 +266,13 @@ export default function ImageUploadInput({
 
     if (isForModal) setIsModalUploading(true);
     else setIsUploading(true);
+    // Hosting such as Vercel rejects request bodies over ~4.5 MB, so large
+    // photos are resized in the browser first. A slideshow image never needs
+    // more than ~2560px, and this keeps uploads well under that limit.
+    if (isImg && !isVid) {
+      setUploadStatus(`Optimising ${file.name}...`);
+      file = await shrinkImageForUpload(file);
+    }
     setUploadStatus(`Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)}MB)...`);
 
     let finalUrl = '';
@@ -245,14 +300,15 @@ export default function ImageUploadInput({
       console.warn('[Cloudinary FormData upload failed, falling back to base64]', err);
     }
 
-    // 2. Base64 Fallback
+    // 2. Fallback: send the file as base64 to the server, which stores it and
+    // returns a URL. The base64 text itself is never used as the image value:
+    // embedded in a page it made every page save too large to go through.
     if (!finalUrl) {
       await new Promise<void>((resolve) => {
         const reader = new FileReader();
         reader.onload = async () => {
           if (typeof reader.result === 'string') {
             const rawData = reader.result;
-            finalUrl = rawData;
             try {
               const res = await fetch('/api/upload', {
                 method: 'POST',
@@ -277,7 +333,11 @@ export default function ImageUploadInput({
     setUploadStatus(null);
 
     if (!finalUrl) {
-      alert('Failure uploading attachment file.');
+      alert(
+        `Could not upload ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB). ` +
+        'Files over about 4 MB cannot be uploaded on the live site; use a smaller file or paste a link to it. ' +
+        'Also check that you are still signed in.'
+      );
       return;
     }
 

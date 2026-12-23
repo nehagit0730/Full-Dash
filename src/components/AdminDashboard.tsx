@@ -955,6 +955,27 @@ export default function AdminDashboard({
       sections: (page.sections || []).map(section => ({ ...section, settings: { ...(section.settings || {}) } as any }))
     }));
 
+    // An image kept inline as a data: URL (left by a failed upload) can make the
+    // page save larger than the host accepts (~4.5 MB on Vercel), and then
+    // nothing is saved. Name the sections so they can be re-uploaded.
+    const inlineMedia: string[] = [];
+    const hasInlineData = (v: unknown): boolean =>
+      typeof v === 'string' ? v.startsWith('data:') && v.length > 20000
+      : Array.isArray(v) ? v.some(hasInlineData)
+      : !!v && typeof v === 'object' && Object.values(v as object).some(hasInlineData);
+    pagesToSave.forEach(page => page.sections.forEach(section => {
+      if (hasInlineData(section.settings)) inlineMedia.push(`${page.title || 'Page'} → ${section.type}`);
+    }));
+    if (inlineMedia.length) {
+      setIsSaving(false);
+      flashNotice(
+        false,
+        `Nothing was saved: these sections have an image that did not finish uploading — ${inlineMedia.join(', ')}. ` +
+        'Remove that image and upload it again (or choose it from the file library), then save.'
+      );
+      return;
+    }
+
     // Merge local files and parent files by URL so no uploaded asset is lost.
     const mergedFilesMap = new Map<string, FileEntry>();
     (parentFiles || []).forEach(f => { if (f && f.url) mergedFilesMap.set(f.url, f); });
@@ -2944,7 +2965,7 @@ export default function AdminDashboard({
   }, [blogs, blogQuery, blogStatusFilter]);
 
   return (
-    <div id="partner-admin-scaffold" className="flex flex-col lg:flex-row min-h-screen bg-[#f6f6f7] text-slate-800 font-sans">
+    <div id="partner-admin-scaffold" className="flex flex-col lg:flex-row min-h-screen bg-slate-50 text-slate-800 font-sans">
       
       {!selectedBuilderPageId && (
         <AdminSidebar
@@ -3353,7 +3374,7 @@ export default function AdminDashboard({
 
         {/* DATABASE CONNECTION DETAILS MODAL */}
         {showDbDetailsModal && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-[9999]">
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-9999">
             <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-150 overflow-hidden flex flex-col max-h-[85vh] text-left">
               
               {/* Modal Header */}
@@ -3528,7 +3549,7 @@ export default function AdminDashboard({
 
         {/* CUSTOM CONFIRMATION DIALOG MODAL (Guaranteed to work in sandboxed iframes) */}
         {confirmDialog && confirmDialog.isOpen && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-[10000]">
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-10000">
             <div className="bg-white rounded-2xl border border-slate-200 p-6 max-w-sm w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 text-left">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
@@ -3564,7 +3585,7 @@ export default function AdminDashboard({
 
         {/* Save outcome (success or a real error from the database) */}
         {saveNotice && (
-          <div role={saveNotice.ok ? 'status' : 'alert'} className={`fixed bottom-6 right-6 z-[99999] flex max-w-md items-start gap-3 rounded-xl border p-4 text-sm shadow-2xl ${saveNotice.ok ? 'border-slate-800 bg-slate-900 text-white' : 'border-red-200 bg-red-50 text-red-800'}`}>
+          <div role={saveNotice.ok ? 'status' : 'alert'} className={`fixed bottom-6 right-6 z-99999 flex max-w-md items-start gap-3 rounded-xl border p-4 text-sm shadow-2xl ${saveNotice.ok ? 'border-slate-800 bg-slate-900 text-white' : 'border-red-200 bg-red-50 text-red-800'}`}>
             {saveNotice.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
             <span className="flex-1 leading-relaxed">{saveNotice.text}</span>
             <button type="button" onClick={() => setSaveNotice(null)} aria-label="Dismiss" className="opacity-60 hover:opacity-100"><X className="h-4 w-4" /></button>
@@ -3573,7 +3594,7 @@ export default function AdminDashboard({
 
         {/* Floating Save Success Toast Notification */}
         {showSaveSuccess && (
-          <div className="fixed bottom-6 right-6 z-[99999] bg-slate-900 text-white border border-slate-800 p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm select-none transition-all duration-300 animate-in slide-in-from-bottom-4 zoom-in-95">
+          <div className="fixed bottom-6 right-6 z-99999 bg-slate-900 text-white border border-slate-800 p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm select-none transition-all duration-300 animate-in slide-in-from-bottom-4 zoom-in-95">
             <div className="h-8 w-8 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg flex items-center justify-center shrink-0">
               <Check className="h-5 w-5" />
             </div>

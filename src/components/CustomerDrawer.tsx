@@ -385,11 +385,11 @@ export default function CustomerDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="absolute inset-0 bg-[#1f1a17]/40 backdrop-blur-sm cursor-pointer"
+            className="absolute inset-0 bg-ink/40 backdrop-blur-sm cursor-pointer"
             onClick={onClose}
           />
 
-          <div className="absolute inset-y-0 right-0 flex w-full max-w-[440px]">
+          <div className="absolute inset-y-0 right-0 flex w-full max-w-110">
             <motion.div
               id="customer-drawer-panel"
               initial={{ x: '100%' }}
@@ -840,10 +840,10 @@ export default function CustomerDrawer({
                                             ];
                                             return (
                                               <ol className="relative grid grid-cols-4">
-                                                <span className="absolute left-[12.5%] right-[12.5%] top-[5px] h-px bg-line" />
+                                                <span className="absolute left-[12.5%] right-[12.5%] top-1.25 h-px bg-line" />
                                                 {steps.map((step) => (
                                                   <li key={step.label} className="relative flex flex-col items-center text-center">
-                                                    <span className={`relative z-10 h-[11px] w-[11px] rounded-full border-2 ${
+                                                    <span className={`relative z-10 h-2.75 w-2.75 rounded-full border-2 ${
                                                       step.completed
                                                         ? 'border-clay bg-clay'
                                                         : step.active
@@ -886,7 +886,7 @@ export default function CustomerDrawer({
                                               return (
                                                 <li key={idx} className="flex items-center gap-3 p-3">
                                                   {isSubPack ? (
-                                                    <SubscriptionIcon planName={item.productTitle} className="!h-10 !w-10 rounded-lg" />
+                                                    <SubscriptionIcon planName={item.productTitle} className="h-10! w-10! rounded-lg" />
                                                   ) : (
                                                     <img
                                                       src={matchingProduct?.image || item.image}
@@ -1091,7 +1091,7 @@ function EmptyState({ icon, title, body }: { icon: React.ReactNode; title: strin
     <div className="flex flex-col items-center px-6 py-12 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sand text-clay">{icon}</span>
       <p className="font-display mt-4 text-2xl text-ink">{title}</p>
-      <p className="mt-1.5 max-w-[240px] text-[13px] leading-relaxed text-stone">{body}</p>
+      <p className="mt-1.5 max-w-60 text-[13px] leading-relaxed text-stone">{body}</p>
     </div>
   );
 }
