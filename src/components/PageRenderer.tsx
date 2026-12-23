@@ -311,7 +311,7 @@ export default function PageRenderer({
                 editor.onSelectSection(id);
               } : undefined}
               onSubmitCapture={editor ? (e) => e.preventDefault() : undefined}
-              className={`${sectionClassName} relative w-full overflow-hidden font-body ${editor ? 'cursor-pointer group/sec' : ''} ${isDisabled ? 'opacity-40' : ''}`}
+              className={`${sectionClassName} relative w-full ${sec.type === 'Scrolling slider' ? 'overflow-clip' : 'overflow-hidden'} font-body ${editor ? 'cursor-pointer group/sec' : ''} ${isDisabled ? 'opacity-40' : ''}`}
             >
               <style dangerouslySetInnerHTML={{ __html: cssSafe(customStyles + '\n' + buildSectionStyleCss(sec, page)) }} />
               {editor && (

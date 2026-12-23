@@ -186,6 +186,20 @@ export const SECTION_SCHEMAS: SectionSchema[] = [
     example: { fullWidth: true, slides: [{ title: 'Summer edit', description: 'Light layers for warm days.', imageUrl: IMG, buttonText: 'Shop now', buttonLink: '/shop' }] }
   },
   {
+    type: 'Scrolling slider',
+    file: 'scrolling-slider',
+    description: 'A pinned, full-screen slider: slides change as the visitor scrolls, with arrows and a counter.',
+    settings: [title('Discover our designers'), { key: 'badgeText', type: 'text', label: 'Small label above the heading' }, ...button(), { key: 'slideLabel', type: 'text', label: 'Label before each slide number (e.g. Designer)' }, { key: 'scrollPerSlide', type: 'number', label: 'Scroll length per slide (screens)', min: 0.5, max: 2, default: 1 }],
+    lists: [{ key: 'slides', label: 'Slides', item: [
+      { key: 'title', type: 'text', label: 'Name / heading' },
+      { key: 'description', type: 'textarea', label: 'Text' },
+      { key: 'imageUrl', type: 'image', label: 'Image (portrait works best)' },
+      { key: 'buttonText', type: 'text', label: 'Link label' },
+      { key: 'buttonLink', type: 'link', label: 'Link' }
+    ] }],
+    example: { title: 'Discover our designers', badgeText: 'Designer collections', slideLabel: 'Designer', slides: [{ title: 'Atelier Noir', description: 'Sculptural silhouettes.', imageUrl: IMG, buttonText: 'Discover the collection', buttonLink: '/shop' }] }
+  },
+  {
     type: 'Blog post',
     file: 'blog-posts',
     description: 'Your latest blog posts.',

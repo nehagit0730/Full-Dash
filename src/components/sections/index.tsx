@@ -9,6 +9,7 @@ import {
   LogoListSection, MulticolumnSection, ProcessSection, TrustBadgesSection
 } from './contentSections';
 import { ContactSection } from './ContactSection';
+import { ScrollingSliderSection } from './ScrollingSliderSection';
 
 export type { SectionContext } from './sectionKit';
 
@@ -19,6 +20,7 @@ export type { SectionContext } from './sectionKit';
 const SECTIONS: Record<string, React.ComponentType<SectionProps>> = {
   'Image banner': ImageBannerSection,
   'Slideshow': SlideshowSection,
+  'Scrolling slider': ScrollingSliderSection,
   'Video banner': VideoBannerSection,
   'Image with text': ImageWithTextSection,
   'Rich text': RichTextSection,
@@ -41,7 +43,7 @@ const SECTIONS: Record<string, React.ComponentType<SectionProps>> = {
 };
 
 /** Sections that run edge to edge and set their own height (no vertical padding wrapper). */
-export const FULL_BLEED_TYPES = new Set(['Image banner', 'Slideshow', 'Video banner', 'Marquee text', 'Marquee images']);
+export const FULL_BLEED_TYPES = new Set(['Image banner', 'Slideshow', 'Scrolling slider', 'Video banner', 'Marquee text', 'Marquee images']);
 
 export function StoreSection(props: SectionProps) {
   const Component = SECTIONS[props.sec.type];

@@ -38,10 +38,12 @@ import RecycleBinTab from './admin/RecycleBinTab';
 import { EmailSettingsTab } from './admin/EmailSettingsTab';
 import IntegrationsSettingsTab from './admin/IntegrationsSettingsTab';
 import { Activity } from 'lucide-react';
+import { DEFAULT_SCROLLING_SLIDES } from './sections/ScrollingSliderSection';
 
 export const AVAILABLE_SECTION_TEMPLATES = [
   { type: 'Image banner', label: 'Image banner', desc: 'A large hero image with a heading, text and buttons.', icon: 'ImageIcon' },
   { type: 'Slideshow', label: 'Slideshow', desc: 'Rotating full-width slides, each with its own image and call to action.', icon: 'PlaySquare' },
+  { type: 'Scrolling slider', label: 'Scrolling slider', desc: 'A pinned, full-screen slider that changes slide as visitors scroll, with arrows and a counter.', icon: 'PlaySquare' },
   { type: 'Video banner', label: 'Video banner', desc: 'A muted, looping background video (MP4 or YouTube) with a heading and button.', icon: 'Video' },
   { type: 'Featured collection', label: 'Featured collection', desc: 'A product grid from one collection, with New / Bestsellers / On sale tabs.', icon: 'ShoppingBag' },
   { type: 'Collection list', label: 'Collection list', desc: 'Cards that link to your collections.', icon: 'FolderHeart' },
@@ -71,7 +73,7 @@ export const AVAILABLE_SECTION_TEMPLATES = [
 export function defaultSectionSettings(type: PageSection['type']): PageSection['settings'] {
   // Images start empty: every section shows a matching fashion placeholder
   // until the merchant uploads their own, so nothing looks broken.
-  const fullWidth = type === 'Image banner' || type === 'Slideshow' || type === 'Marquee text' || type === 'Video banner';
+  const fullWidth = type === 'Image banner' || type === 'Slideshow' || type === 'Scrolling slider' || type === 'Marquee text' || type === 'Video banner';
   const base: PageSection['settings'] = {
     fullWidth,
     backgroundColor: type === 'Marquee text' ? '#1F1A17' : type === 'Trust badges' || type === 'Icon with text' ? '#FAF7F2' : '#FFFFFF',
@@ -89,6 +91,8 @@ export function defaultSectionSettings(type: PageSection['type']): PageSection['
         { title: 'The knitwear edit', description: 'Soft textures and quiet colours, made to layer.', imageUrl: '', buttonText: 'Discover knitwear', buttonLink: '/shop' },
         { title: 'Made to last', description: 'Timeless pieces designed for every day — and every year after.', imageUrl: '', buttonText: 'Shop essentials', buttonLink: '/shop' }
       ] };
+    case 'Scrolling slider':
+      return { ...base, backgroundColor: '#1F1A17', badgeText: 'Designer collections', title: 'Discover our designers', description: '', buttonText: 'View all designers', buttonLink: '/shop', slideLabel: 'Designer', scrollPerSlide: 1, slides: DEFAULT_SCROLLING_SLIDES.map(sl => ({ ...sl })) };
     case 'Video banner':
       return { ...base, badgeText: 'The campaign', title: 'Designed to move with you', description: 'Discover the new collection — made in small batches from fabrics we love.', buttonText: 'Shop the collection', buttonLink: '/shop', videoUrl: '', videoMp4Url: '', showFeatureBar: true };
     case 'Image with text':
@@ -170,6 +174,7 @@ export const getSectionIcon = (type: string) => {
     case 'Featured collection': return <ShoppingBag className="h-4 w-4 text-slate-600" />;
     case 'Collection list': return <FolderHeart className="h-4 w-4 text-slate-600" />;
     case 'Slideshow': return <PlaySquare className="h-4 w-4 text-slate-600" />;
+    case 'Scrolling slider': return <PlaySquare className="h-4 w-4 text-slate-600" />;
     case 'Video banner': return <Video className="h-4 w-4 text-slate-600" />;
     case 'Rich text': return <FileText className="h-4 w-4 text-slate-600" />;
     case 'Marquee text': return <Sparkles className="h-4 w-4 text-slate-600" />;

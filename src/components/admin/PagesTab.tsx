@@ -2071,7 +2071,36 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     })()}
 
                     {/* SLIDESHOW MANAGER */}
-                    {currentlyEditingSection.type === 'Slideshow' && (() => {
+                    {currentlyEditingSection.type === 'Scrolling slider' && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Slide label</label>
+                          <input
+                            type="text"
+                            value={currentlyEditingSection.settings.slideLabel ?? 'Designer'}
+                            onChange={(e) => handleUpdateSectionSettings('slideLabel', e.target.value)}
+                            className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650"
+                            placeholder="Designer"
+                          />
+                          <p className="mt-1 text-[9.5px] text-slate-400">Shown as “Designer · 02”. Leave empty to hide.</p>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Scroll per slide</label>
+                          <select
+                            value={String(currentlyEditingSection.settings.scrollPerSlide ?? 1)}
+                            onChange={(e) => handleUpdateSectionSettings('scrollPerSlide', Number(e.target.value))}
+                            className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650"
+                          >
+                            <option value="0.6">Short</option>
+                            <option value="1">Normal</option>
+                            <option value="1.5">Long</option>
+                          </select>
+                          <p className="mt-1 text-[9.5px] text-slate-400">How far visitors scroll to move one slide.</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {(currentlyEditingSection.type === 'Slideshow' || currentlyEditingSection.type === 'Scrolling slider') && (() => {
                       const slides = currentlyEditingSection.settings.slides || [];
 
                       const handleUpdateSlide = (idx: number, field: string, val: string) => {
@@ -2096,7 +2125,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                         <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
                           <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
                             <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>🎞️ Hero Slides ({slides.length})</span>
+                              <span>🎞️ {currentlyEditingSection.type === 'Scrolling slider' ? 'Slides — portrait images work best' : 'Hero Slides'} ({slides.length})</span>
                             </label>
                             <button
                               type="button"
