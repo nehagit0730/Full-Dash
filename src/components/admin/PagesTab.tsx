@@ -230,7 +230,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
               </button>
 
               <label
-                className="bg-white hover:bg-slate-50 border border-slate-200 font-bold p-2.5 px-3 rounded-xl text-xs text-slate-700 flex items-center gap-1.5 transition cursor-pointer shadow-2xs cursor-pointer"
+                className="bg-white hover:bg-slate-50 border border-slate-200 font-bold p-2.5 px-3 rounded-xl text-xs text-slate-700 flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
                 title="Import pages from JSON backup"
               >
                 <Upload className="h-3.5 w-3.5 text-slate-500" /> Import Backup
@@ -321,7 +321,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                         >
                           <Clipboard className="h-3.5 w-3.5" />
                         </button>
-                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-0.5 bg-[#1a1c1d] text-white text-[9px] font-black rounded shadow-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-30">
+                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-0.5 bg-slate-900 text-white text-[9px] font-black rounded shadow-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-30">
                           Duplicate Page
                         </div>
                       </div>
@@ -484,7 +484,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
         // ----------------------------------------------------
         // FULL-SCREEN SECTION EDITOR (Shopify theme-editor style)
         // ----------------------------------------------------
-        <div className="fixed inset-0 z-[70] flex flex-col bg-[#f1f1f1] text-slate-900 font-sans">
+        <div className="fixed inset-0 z-70 flex flex-col bg-[#f1f1f1] text-slate-900 font-sans">
           {/* Top bar */}
           <div className="h-14 shrink-0 bg-white border-b border-slate-200 flex items-center gap-3 px-3">
             <button
@@ -504,7 +504,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                   setSelectedBuilderPageId(e.target.value);
                   setSelectedBuilderSectionId(null);
                 }}
-                className="max-w-[220px] truncate rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                className="max-w-55 truncate rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 title="Switch page"
               >
                 {localPages.map(p => (
@@ -614,7 +614,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
 
           <div className="flex-1 min-h-0 flex relative">
             {/* Left: section tree */}
-            <aside className="w-[272px] shrink-0 bg-white border-r border-slate-200 flex flex-col min-h-0">
+            <aside className="w-68 shrink-0 bg-white border-r border-slate-200 flex flex-col min-h-0">
               <div className="px-4 py-3 border-b border-slate-200">
                 <h3 className="text-[14px] font-semibold truncate">{currentlyEditingPage?.title || 'Page'}</h3>
               </div>
@@ -706,8 +706,8 @@ export const PagesTab: React.FC<PagesTabProps> = ({
             {showPicker && (
               <>
                 <div className="absolute inset-0 z-30" onClick={() => setShowPicker(false)} />
-                <div className="absolute left-[280px] top-3 bottom-3 z-40 w-[min(640px,calc(100%-296px))] flex rounded-xl bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
-                  <div className="w-[260px] shrink-0 border-r border-slate-200 flex flex-col">
+                <div className="absolute left-70 top-3 bottom-3 z-40 w-[min(640px,calc(100%-296px))] flex rounded-xl bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
+                  <div className="w-65 shrink-0 border-r border-slate-200 flex flex-col">
                     <div className="p-2.5 border-b border-slate-200">
                       <div className="relative">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
@@ -768,7 +768,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
             <div className="flex-1 min-w-0 p-3">
               <div className="h-full rounded-xl overflow-hidden bg-white shadow-sm ring-1 ring-black/5">
                 <PreviewFrame device={device} onDocument={(doc) => { previewDocRef.current = doc; }}>
-                  <div className="min-h-screen bg-[#f6f6f7] text-slate-800 flex flex-col font-sans">
+                  <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
                     {showChrome && (
                       <div className="pointer-events-none">
                         <Header
@@ -850,7 +850,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
             </div>
 
             {/* Right: settings */}
-            <aside className="w-[340px] shrink-0 bg-white border-l border-slate-200 flex flex-col min-h-0">
+            <aside className="w-85 shrink-0 bg-white border-l border-slate-200 flex flex-col min-h-0">
               {currentlyEditingSection ? (
                 <>
                   <div className="shrink-0 border-b border-slate-200">
@@ -1350,7 +1350,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             </button>
                           </div>
 
-                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
+                          <div className="space-y-2 max-h-105 overflow-y-auto -mr-1 pr-1">
                             {faqs.map((faq, fIdx) => (
                               <div key={fIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                                 <div className="flex items-center justify-between">
@@ -1458,7 +1458,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             </button>
                           </div>
 
-                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
+                          <div className="space-y-2 max-h-105 overflow-y-auto -mr-1 pr-1">
                             {items.map((item, iIdx) => (
                               <div key={iIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                                 <div className="flex items-center justify-between">
@@ -1594,7 +1594,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             </button>
                           </div>
 
-                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
+                          <div className="space-y-2 max-h-105 overflow-y-auto -mr-1 pr-1">
                             {steps.map((step, sIdx) => (
                               <div key={sIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                                 <div className="flex items-center justify-between">
@@ -1721,7 +1721,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             </button>
                           </div>
 
-                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
+                          <div className="space-y-2 max-h-105 overflow-y-auto -mr-1 pr-1">
                             {badges.map((badge, bIdx) => (
                               <div key={bIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                                 <div className="flex items-center justify-between">
@@ -1876,7 +1876,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             </div>
                           </div>
 
-                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
+                          <div className="space-y-2 max-h-105 overflow-y-auto -mr-1 pr-1">
                             {brandItems.length === 0 ? (
                               <div className="text-center py-6 px-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/50 space-y-3">
                                 <p className="text-[12px] text-slate-500">No brands added to this section yet.</p>
@@ -1905,7 +1905,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                       <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-slate-200/70 px-1 text-[10.5px] font-semibold text-slate-600 tabular-nums">
                                         {bIdx + 1}
                                       </span>
-                                      <span className="text-[12px] font-medium text-slate-800 truncate max-w-[150px]">
+                                      <span className="text-[12px] font-medium text-slate-800 truncate max-w-37.5">
                                         {brand.title || `Brand ${bIdx + 1}`}
                                       </span>
                                     </div>
@@ -2024,7 +2024,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             </button>
                           </div>
 
-                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
+                          <div className="space-y-2 max-h-105 overflow-y-auto -mr-1 pr-1">
                             {images.map((imgUrl, iIdx) => (
                               <div key={iIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                                 <div className="flex items-center justify-between">
@@ -2116,7 +2116,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             </button>
                           </div>
 
-                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
+                          <div className="space-y-2 max-h-105 overflow-y-auto -mr-1 pr-1">
                             {slides.map((slide, sIdx) => (
                               <div key={sIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                                 <div className="flex items-center justify-between">

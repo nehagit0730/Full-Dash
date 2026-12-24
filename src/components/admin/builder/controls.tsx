@@ -151,7 +151,7 @@ export function Range({
         onChange={e => onChange(Number(e.target.value))}
         className={`flex-1 min-w-0 accent-slate-900 cursor-pointer ${isSet ? '' : 'opacity-50'}`}
       />
-      <div className="flex items-center rounded-md border border-slate-300 bg-white pl-1.5 pr-1.5 w-[68px] shrink-0 transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
+      <div className="flex items-center rounded-md border border-slate-300 bg-white pl-1.5 pr-1.5 w-17 shrink-0 transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
         <input
           type="number"
           min={min}
@@ -179,7 +179,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
         onClick={() => onChange(!checked)}
         className={`relative h-5 w-9 rounded-full transition shrink-0 ${checked ? 'bg-slate-900' : 'bg-slate-300'}`}
       >
-        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${checked ? 'left-4.5' : 'left-0.5'}`} />
       </button>
     </label>
   );
