@@ -19,12 +19,13 @@ export function Group({
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 text-[13px] font-semibold text-slate-900 hover:bg-slate-50"
+        aria-expanded={open}
+        className="group w-full flex items-center justify-between px-4 py-3.5 text-[13px] font-semibold text-slate-900 transition hover:bg-slate-50/80"
       >
         {title}
-        <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${open ? '' : '-rotate-90'}`} />
+        <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform group-hover:text-slate-600 ${open ? '' : '-rotate-90'}`} />
       </button>
-      {open && <div className="px-4 pb-4 space-y-4">{children}</div>}
+      {open && <div className="px-4 pb-5 pt-0.5 space-y-4">{children}</div>}
     </div>
   );
 }
@@ -33,7 +34,7 @@ export function Row({ label, hint, children }: { label: string; hint?: string; c
   return (
     <div className="grid grid-cols-[96px_1fr] items-center gap-3">
       <div>
-        <span className="block text-[12px] text-slate-700 leading-tight">{label}</span>
+        <span className="block text-[12px] font-medium text-slate-700 leading-tight">{label}</span>
         {hint && <span className="block text-[10px] text-slate-400 leading-tight mt-0.5">{hint}</span>}
       </div>
       <div className="min-w-0">{children}</div>
@@ -44,7 +45,7 @@ export function Row({ label, hint, children }: { label: string; hint?: string; c
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <span className="block text-[12px] text-slate-700">{label}</span>
+      <span className="block text-[12px] font-medium text-slate-700">{label}</span>
       {children}
     </div>
   );
@@ -67,7 +68,7 @@ export function Segmented<T extends string>({
           type="button"
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={`flex-1 min-w-0 truncate rounded-md px-2 py-1.5 text-[12px] transition ${
+          className={`flex-1 min-w-0 truncate rounded-md px-2 py-1.5 text-[12px] font-medium transition ${
             value === o.value ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -91,7 +92,7 @@ export function Select({
     <select
       value={value ?? ''}
       onChange={e => onChange(e.target.value)}
-      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 cursor-pointer"
+      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 transition hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
     >
       {children}
     </select>
@@ -110,7 +111,7 @@ export function TextInput({
   multiline?: boolean;
 }) {
   const cls =
-    'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500';
+    'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500';
   return multiline ? (
     <textarea rows={4} value={value || ''} placeholder={placeholder} onChange={e => onChange(e.target.value)} className={`${cls} font-mono`} />
   ) : (
@@ -150,7 +151,7 @@ export function Range({
         onChange={e => onChange(Number(e.target.value))}
         className={`flex-1 min-w-0 accent-slate-900 cursor-pointer ${isSet ? '' : 'opacity-50'}`}
       />
-      <div className="flex items-center rounded-md border border-slate-300 bg-white pl-1.5 pr-1 w-[68px] shrink-0">
+      <div className="flex items-center rounded-md border border-slate-300 bg-white pl-1.5 pr-1.5 w-[68px] shrink-0 transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
         <input
           type="number"
           min={min}
@@ -170,7 +171,7 @@ export function Range({
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="flex items-center justify-between gap-3 cursor-pointer">
-      <span className="text-[12px] text-slate-700">{label}</span>
+      <span className="text-[12px] font-medium text-slate-700">{label}</span>
       <button
         type="button"
         role="switch"
@@ -198,7 +199,7 @@ export function ColorField({
   const shown = value || fallback;
   return (
     <div className="flex items-center gap-2">
-      <label className="relative h-8 w-8 shrink-0 rounded-lg border border-slate-300 overflow-hidden cursor-pointer" style={{ background: shown }}>
+      <label className="relative h-8 w-8 shrink-0 rounded-lg border border-slate-300 overflow-hidden cursor-pointer shadow-[inset_0_0_0_1px_rgba(255,255,255,0.4)] transition hover:border-slate-400" style={{ background: shown }}>
         <input
           type="color"
           value={/^#[0-9a-f]{6}$/i.test(shown) ? shown : '#000000'}
@@ -211,10 +212,10 @@ export function ColorField({
         value={value || ''}
         placeholder={fallback}
         onChange={e => onChange(e.target.value)}
-        className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[12px] font-mono uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+        className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[12px] font-mono uppercase text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
       />
       {value && onClear && (
-        <button type="button" onClick={onClear} className="text-[11px] text-slate-500 hover:text-slate-900 underline shrink-0">
+        <button type="button" onClick={onClear} className="text-[11px] font-medium text-slate-500 hover:text-slate-900 shrink-0">
           Reset
         </button>
       )}

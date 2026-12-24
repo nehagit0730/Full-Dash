@@ -853,27 +853,34 @@ export const PagesTab: React.FC<PagesTabProps> = ({
             <aside className="w-[340px] shrink-0 bg-white border-l border-slate-200 flex flex-col min-h-0">
               {currentlyEditingSection ? (
                 <>
-                  <div className="h-12 shrink-0 flex items-center gap-2 px-4 border-b border-slate-200">
-                    <span className="[&_svg]:h-4 [&_svg]:w-4 shrink-0">{getSectionIcon(currentlyEditingSection.type)}</span>
-                    <h3 className="flex-1 truncate text-[14px] font-semibold">{getSectionLabel(currentlyEditingSection.type)}</h3>
-                    <button type="button" title="Duplicate" onClick={() => duplicateSection(currentlyEditingSection.id)}
-                      className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
-                      <Copy className="h-4 w-4" />
-                    </button>
-                    <button type="button" title="Close" onClick={() => setSelectedBuilderSectionId(null)}
-                      className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <div className="shrink-0 px-4 pt-3">
-                    <div className="flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                  <div className="shrink-0 border-b border-slate-200">
+                    <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200 [&_svg]:h-4 [&_svg]:w-4">
+                        {getSectionIcon(currentlyEditingSection.type)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-slate-400 leading-none">Section</p>
+                        <h3 className="mt-1 truncate text-[14px] font-semibold leading-tight text-slate-900">{getSectionLabel(currentlyEditingSection.type)}</h3>
+                      </div>
+                      <button type="button" title="Duplicate section" onClick={() => duplicateSection(currentlyEditingSection.id)}
+                        className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+                        <Copy className="h-4 w-4" />
+                      </button>
+                      <button type="button" title="Close" onClick={() => setSelectedBuilderSectionId(null)}
+                        className="h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="flex gap-5 px-4" role="tablist">
                       {(['content', 'style'] as const).map(t => (
                         <button
                           key={t}
                           type="button"
+                          role="tab"
+                          aria-selected={panelTab === t}
                           onClick={() => setPanelTab(t)}
-                          className={`flex-1 rounded-md py-1.5 text-[12.5px] font-medium capitalize transition ${
-                            panelTab === t ? 'bg-white shadow-sm ring-1 ring-slate-200 text-slate-900' : 'text-slate-600 hover:text-slate-900'
+                          className={`relative -mb-px pb-2.5 pt-1 text-[12.5px] font-medium transition after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:transition ${
+                            panelTab === t ? 'text-slate-900 after:bg-slate-900' : 'text-slate-500 hover:text-slate-800 after:bg-transparent'
                           }`}
                         >
                           {t === 'style' ? 'Style & fonts' : 'Content'}
@@ -883,30 +890,30 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                   </div>
                   <div className="flex-1 overflow-y-auto">
                     {panelTab === 'style' ? (
-                      <div className="pt-1">
+                      <div>
                         <SectionStylePanel section={currentlyEditingSection} onPatch={(patch) => patchSection(currentlyEditingSection.id, patch)} />
                       </div>
                     ) : (
-                  <div className="p-4 space-y-4 text-xs">
+                  <div className="p-4 space-y-5">
                     {/* General Settings */}
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Headline Title</label>
+                      <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Heading</label>
                       <input
                         type="text"
                         value={currentlyEditingSection.settings.title || ''}
                         onChange={(e) => handleUpdateSectionSettings('title', e.target.value)}
-                        className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                         placeholder="Enter section headline..."
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Description / Subtitle</label>
+                      <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Description</label>
                       <textarea
                         rows={2}
                         value={currentlyEditingSection.settings.description || ''}
                         onChange={(e) => handleUpdateSectionSettings('description', e.target.value)}
-                        className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                         placeholder="Enter description text..."
                       />
                     </div>
@@ -914,12 +921,12 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     {/* Section-specific options */}
                     {!['Slideshow', 'Marquee text', 'Trust badges'].includes(currentlyEditingSection.type) && (
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Small label above the heading</label>
+                        <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Small label above the heading</label>
                         <input
                           type="text"
                           value={currentlyEditingSection.settings.badgeText || ''}
                           onChange={(e) => handleUpdateSectionSettings('badgeText', e.target.value)}
-                          className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                           placeholder="Leave empty for the default"
                         />
                       </div>
@@ -927,14 +934,14 @@ export const PagesTab: React.FC<PagesTabProps> = ({
 
                     {currentlyEditingSection.type === 'Brand list' && (
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Layout</label>
+                        <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Layout</label>
                         <div className="flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
                           {[['grid', 'Grid'], ['masonry', 'Masonry']].map(([v, l]) => (
                             <button
                               key={v}
                               type="button"
                               onClick={() => handleUpdateSectionSettings('layout', v)}
-                              className={`flex-1 rounded-md py-1.5 text-[11px] font-semibold ${(currentlyEditingSection.settings.layout || 'grid') === v ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}
+                              className={`flex-1 rounded-md py-1.5 text-[12px] font-medium transition ${(currentlyEditingSection.settings.layout || 'grid') === v ? 'bg-white shadow-sm ring-1 ring-slate-200 text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
                             >
                               {l}
                             </button>
@@ -945,14 +952,14 @@ export const PagesTab: React.FC<PagesTabProps> = ({
 
                     {currentlyEditingSection.type === 'Image with text' && (
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Image position</label>
+                        <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Image position</label>
                         <div className="flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
                           {[['left', 'Image left'], ['right', 'Image right']].map(([v, l]) => (
                             <button
                               key={v}
                               type="button"
                               onClick={() => handleUpdateSectionSettings('imagePosition', v)}
-                              className={`flex-1 rounded-md py-1.5 text-[11px] font-semibold ${(currentlyEditingSection.settings.imagePosition || 'left') === v ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}
+                              className={`flex-1 rounded-md py-1.5 text-[12px] font-medium transition ${(currentlyEditingSection.settings.imagePosition || 'left') === v ? 'bg-white shadow-sm ring-1 ring-slate-200 text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
                             >
                               {l}
                             </button>
@@ -963,7 +970,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
 
                     {currentlyEditingSection.type === 'Marquee text' && (
                       <div>
-                        <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                        <div className="flex justify-between text-[12px] font-medium text-slate-700 mb-1.5">
                           <span>Scroll speed</span><span className="font-mono">{currentlyEditingSection.settings.marqueeSpeed || 3}</span>
                         </div>
                         <input
@@ -974,14 +981,14 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                           onChange={(e) => handleUpdateSectionSettings('marqueeSpeed', Number(e.target.value))}
                           className="w-full accent-slate-900"
                         />
-                        <p className="text-[10px] text-slate-400 mt-1">Separate messages in the heading with //</p>
+                        <p className="text-[11.5px] leading-relaxed text-slate-500 mt-1">Separate messages in the heading with //</p>
                       </div>
                     )}
 
                     {currentlyEditingSection.type === 'Contact Form' && (
-                      <div className="space-y-2.5 bg-slate-50/90 p-3 rounded-xl border border-slate-200">
-                        <span className="block text-[10px] font-black text-slate-900 uppercase tracking-wider">Contact details</span>
-                        <p className="text-[10px] text-slate-400">Each line is shown only when filled in.</p>
+                      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                        <span className="block text-[12.5px] font-semibold text-slate-900">Contact details</span>
+                        <p className="text-[11.5px] leading-relaxed text-slate-500">Each line is shown only when filled in.</p>
                         {[
                           ['contactEmail', 'Email', 'hello@yourstore.com'],
                           ['contactPhone', 'Phone', '+91 98765 43210'],
@@ -989,18 +996,18 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                           ['contactHours', 'Opening hours', 'Mon–Sat, 10am–7pm']
                         ].map(([key, l, ph]) => (
                           <div key={key}>
-                            <label className="block text-[9px] font-bold text-slate-500 uppercase mb-1">{l}</label>
+                            <label className="block text-[11.5px] font-medium text-slate-600 mb-1">{l}</label>
                             <input
                               type="text"
                               value={(currentlyEditingSection.settings as any)[key] || ''}
                               onChange={(e) => handleUpdateSectionSettings(key, e.target.value)}
                               placeholder={ph}
-                              className="w-full text-xs p-1.5 border rounded-lg bg-white"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                             />
                           </div>
                         ))}
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-500 uppercase mb-1">Image</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Image</label>
                           <ImageUploadInput
                             value={currentlyEditingSection.settings.imageUrl || ''}
                             onChange={(url) => handleUpdateSectionSettings('imageUrl', url)}
@@ -1011,8 +1018,8 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     )}
 
                     {currentlyEditingSection.type === 'Featured collection' && (
-                      <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 cursor-pointer">
-                        <span className="text-[11px] font-semibold text-slate-700">Show New / Bestsellers / On sale tabs</span>
+                      <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 cursor-pointer transition hover:border-slate-300">
+                        <span className="text-[12px] text-slate-700">Show New / Bestsellers / On sale tabs</span>
                         <input
                           type="checkbox"
                           checked={currentlyEditingSection.settings.showTabs !== false}
@@ -1023,8 +1030,8 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     )}
 
                     {currentlyEditingSection.type === 'Video banner' && (
-                      <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 cursor-pointer">
-                        <span className="text-[11px] font-semibold text-slate-700">Show the delivery / returns bar</span>
+                      <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 cursor-pointer transition hover:border-slate-300">
+                        <span className="text-[12px] text-slate-700">Show the delivery / returns bar</span>
                         <input
                           type="checkbox"
                           checked={currentlyEditingSection.settings.showFeatureBar !== false}
@@ -1036,31 +1043,31 @@ export const PagesTab: React.FC<PagesTabProps> = ({
 
                     {(currentlyEditingSection.type === 'Clearance Sale' || currentlyEditingSection.type === 'Featured collection') && (
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Products to show</label>
+                        <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Products to show</label>
                         <input
                           type="number"
                           min={1}
                           max={24}
                           value={currentlyEditingSection.settings.itemsCount || 8}
                           onChange={(e) => handleUpdateSectionSettings('itemsCount', Math.max(1, Math.min(24, parseInt(e.target.value, 10) || 8)))}
-                          className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                         />
                         {currentlyEditingSection.type === 'Clearance Sale' && (
-                          <p className="text-[10px] text-slate-400 mt-1">With no products picked below, every product whose compare-at price is above its price is shown.</p>
+                          <p className="text-[11.5px] leading-relaxed text-slate-500 mt-1">With no products picked below, every product whose compare-at price is above its price is shown.</p>
                         )}
                       </div>
                     )}
 
                     {(currentlyEditingSection.type === 'How it works' || currentlyEditingSection.type === 'Icon with text') && (
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                        <label className="block text-[12px] font-medium text-slate-700 mb-1.5">
                           {currentlyEditingSection.type === 'How it works' ? 'Number & button color' : 'Icon color'}
                         </label>
                         <input
                           type="color"
                           value={(currentlyEditingSection.type === 'How it works' ? currentlyEditingSection.settings.accentColor : currentlyEditingSection.settings.iconColor) || '#111827'}
                           onChange={(e) => handleUpdateSectionSettings(currentlyEditingSection.type === 'How it works' ? 'accentColor' : 'iconColor', e.target.value)}
-                          className="h-8 w-16 cursor-pointer rounded border bg-white p-0"
+                          className="h-9 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-0.5"
                         />
                       </div>
                     )}
@@ -1070,30 +1077,30 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       const setCols = (next: any[]) => handleUpdateSectionSettings('columnItems', next);
                       const update = (i: number, patch: Record<string, any>) => setCols(cols.map((c, j) => (j === i ? { ...c, ...patch } : c)));
                       return (
-                        <div className="space-y-2.5 bg-slate-50/90 p-3 rounded-xl border border-slate-200">
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-black text-slate-900 uppercase tracking-wider">Columns</span>
+                            <span className="text-[12.5px] font-semibold text-slate-900">Columns</span>
                             <button
                               type="button"
                               onClick={() => setCols([...cols, { title: 'New column', description: '', imageUrl: '', badge: '', linkUrl: '' }])}
-                              className="text-[10px] font-bold text-indigo-700 hover:underline"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                             >
                               + Add column
                             </button>
                           </div>
-                          {cols.length === 0 && <p className="text-[10px] text-slate-400">No columns yet — three example columns are shown until you add your own.</p>}
+                          {cols.length === 0 && <p className="text-[11.5px] leading-relaxed text-slate-500">No columns yet — three example columns are shown until you add your own.</p>}
                           {cols.map((c, i) => (
-                            <div key={i} className="space-y-1.5 rounded-lg border border-slate-200 bg-white p-2.5">
+                            <div key={i} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold text-slate-500">Column {i + 1}</span>
-                                <button type="button" onClick={() => setCols(cols.filter((_, j) => j !== i))} className="text-[10px] text-red-600 hover:underline">Remove</button>
+                                <span className="text-[11.5px] font-semibold text-slate-500">Column {i + 1}</span>
+                                <button type="button" onClick={() => setCols(cols.filter((_, j) => j !== i))} className="text-[11.5px] font-medium text-slate-400 transition hover:text-red-600">Remove</button>
                               </div>
-                              <input type="text" value={c.title || ''} onChange={(e) => update(i, { title: e.target.value })} placeholder="Heading" className="w-full text-xs p-1.5 border rounded" />
-                              <textarea rows={2} value={c.description || ''} onChange={(e) => update(i, { description: e.target.value })} placeholder="Text" className="w-full text-xs p-1.5 border rounded" />
+                              <input type="text" value={c.title || ''} onChange={(e) => update(i, { title: e.target.value })} placeholder="Heading" className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+                              <textarea rows={2} value={c.description || ''} onChange={(e) => update(i, { description: e.target.value })} placeholder="Text" className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
                               <ImageUploadInput value={c.imageUrl || ''} onChange={(url) => update(i, { imageUrl: url })} placeholder="Optional image" />
                               <div className="grid grid-cols-2 gap-1.5">
-                                <input type="text" value={c.badge || ''} onChange={(e) => update(i, { badge: e.target.value })} placeholder="Label (optional)" className="w-full text-xs p-1.5 border rounded" />
-                                <input type="text" value={c.linkUrl || ''} onChange={(e) => update(i, { linkUrl: e.target.value })} placeholder="Link, e.g. /shop" className="w-full text-xs p-1.5 border rounded" />
+                                <input type="text" value={c.badge || ''} onChange={(e) => update(i, { badge: e.target.value })} placeholder="Label (optional)" className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
+                                <input type="text" value={c.linkUrl || ''} onChange={(e) => update(i, { linkUrl: e.target.value })} placeholder="Link, e.g. /shop" className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" />
                               </div>
                             </div>
                           ))}
@@ -1104,7 +1111,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     {/* Image / Media Uploads */}
                     {['Image banner', 'Image with text', 'Text column with image'].includes(currentlyEditingSection.type) && (
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Banner Image Source</label>
+                        <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Image</label>
                         <ImageUploadInput
                           value={currentlyEditingSection.settings.imageUrl || ''}
                           onChange={(url) => handleUpdateSectionSettings('imageUrl', url)}
@@ -1117,7 +1124,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     {currentlyEditingSection.type === 'Video banner' && (
                       <div className="space-y-2">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Video MP4 Direct URL / File Upload</label>
+                          <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Video file (MP4)</label>
                           <ImageUploadInput
                             value={currentlyEditingSection.settings.videoMp4Url || ''}
                             onChange={(url) => handleUpdateSectionSettings('videoMp4Url', url)}
@@ -1127,12 +1134,12 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Or YouTube URL Link</label>
+                          <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Or YouTube URL</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.videoUrl || ''}
                             onChange={(e) => handleUpdateSectionSettings('videoUrl', e.target.value)}
-                            className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650 font-mono"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono"
                             placeholder="e.g. https://www.youtube.com/watch?v=..."
                           />
                         </div>
@@ -1140,57 +1147,57 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     )}
 
                     {/* Section Buttons & Link Targets */}
-                    <div className="space-y-2.5 bg-slate-50/90 p-3 rounded-xl border border-slate-200/80">
-                      <span className="block text-[10px] font-black text-slate-900 uppercase tracking-wider">🔗 Section Buttons & Link Target URLs</span>
+                    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <span className="block text-[12.5px] font-semibold text-slate-900">Buttons & links</span>
                       
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-500 uppercase mb-1">Primary Button Label</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Primary label</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.buttonText || ''}
                             onChange={(e) => handleUpdateSectionSettings('buttonText', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                             placeholder="SHOP NOW / SUBSCRIBE"
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-500 uppercase mb-1">Primary Link Target URL</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Primary link</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.buttonLink || ''}
                             onChange={(e) => handleUpdateSectionSettings('buttonLink', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white font-mono text-[10px]"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                             placeholder="frontend-shop, /about, etc."
                           />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/60">
+                      <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-400 uppercase mb-1">Secondary Button Label</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Secondary label</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.buttonText2 || ''}
                             onChange={(e) => handleUpdateSectionSettings('buttonText2', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                             placeholder="LEARN MORE"
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-400 uppercase mb-1">Secondary Link Target URL</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Secondary link</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.buttonLink2 || ''}
                             onChange={(e) => handleUpdateSectionSettings('buttonLink2', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white font-mono text-[10px]"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                             placeholder="frontend-shop, /about, etc."
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-1">Banner / Image Click Target URL</label>
+                        <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Image click link</label>
                         <input
                           type="text"
                           value={currentlyEditingSection.settings.imageLink || currentlyEditingSection.settings.bannerLink || ''}
@@ -1198,7 +1205,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             handleUpdateSectionSettings('imageLink', e.target.value);
                             handleUpdateSectionSettings('bannerLink', e.target.value);
                           }}
-                          className="w-full text-xs p-1.5 border rounded-lg bg-white font-mono text-[10px]"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                           placeholder="e.g. frontend-shop, /collections/all, or https://..."
                         />
                       </div>
@@ -1206,30 +1213,30 @@ export const PagesTab: React.FC<PagesTabProps> = ({
 
                     {/* CLEARANCE SALE CONTROLS */}
                     {currentlyEditingSection.type === 'Clearance Sale' && (
-                      <div className="space-y-2.5 bg-rose-50/50 p-3 rounded-xl border border-rose-200">
-                        <span className="block text-[10px] font-black text-rose-800 uppercase tracking-wider">🏷️ Clearance Event Settings</span>
+                      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                        <span className="block text-[12.5px] font-semibold text-slate-900">Clearance details</span>
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Discount Badge Banner</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Discount badge</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.discountBadge || ''}
                             onChange={(e) => handleUpdateSectionSettings('discountBadge', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white font-bold text-rose-700"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                             placeholder="UP TO 50% OFF"
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Countdown Timer Label</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Countdown text</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.countdownText || ''}
                             onChange={(e) => handleUpdateSectionSettings('countdownText', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white font-mono text-[10px]"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                             placeholder="ENDS IN 02D 14H 32M"
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Clearance Background Image</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Background image</label>
                           <ImageUploadInput
                             value={currentlyEditingSection.settings.imageUrl || ''}
                             onChange={(url) => handleUpdateSectionSettings('imageUrl', url)}
@@ -1239,46 +1246,19 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       </div>
                     )}
 
-                    {/* CONTACT FORM CONTROLS */}
-                    {currentlyEditingSection.type === 'Contact Form' && (
-                      <div className="space-y-2.5 bg-emerald-50/50 p-3 rounded-xl border border-emerald-200">
-                        <span className="block text-[10px] font-black text-emerald-800 uppercase tracking-wider">✉️ Contact Form Settings</span>
-                        <div>
-                          <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Heading Title</label>
-                          <input
-                            type="text"
-                            value={currentlyEditingSection.settings.title || ''}
-                            onChange={(e) => handleUpdateSectionSettings('title', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white font-bold text-slate-800"
-                            placeholder="Get in Touch with Our Team"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Subheading Description</label>
-                          <textarea
-                            rows={2}
-                            value={currentlyEditingSection.settings.description || ''}
-                            onChange={(e) => handleUpdateSectionSettings('description', e.target.value)}
-                            className="w-full text-xs p-1.5 border rounded-lg bg-white text-slate-700 font-sans"
-                            placeholder="Have questions about your order or shipping? Fill out the form..."
-                          />
-                        </div>
-                      </div>
-                    )}
-
                     {/* FEATURED COLLECTION & COLLECTION LIST CONTROLS */}
                     {(currentlyEditingSection.type === 'Featured collection' || currentlyEditingSection.type === 'Collection list') && (
-                      <div className="space-y-3 bg-indigo-50/50 p-3 rounded-xl border border-indigo-200">
-                        <span className="block text-[10px] font-black text-indigo-900 uppercase tracking-wider">🛍️ Collection Source & Layout</span>
+                      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                        <span className="block text-[12.5px] font-semibold text-slate-900">Collection</span>
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Select Target Collection</label>
+                          <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Collection</label>
                           <select
                             value={currentlyEditingSection.settings.collectionSlug || currentlyEditingSection.settings.collectionId || 'all'}
                             onChange={(e) => {
                               handleUpdateSectionSettings('collectionSlug', e.target.value);
                               handleUpdateSectionSettings('collectionId', e.target.value);
                             }}
-                            className="w-full text-xs p-2 border rounded-lg bg-white cursor-pointer font-medium"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
                           >
                             <option value="all">All Products</option>
                             {collections.map((col) => (
@@ -1290,9 +1270,9 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                         </div>
 
                         <div>
-                          <div className="flex justify-between items-center mb-1 text-[8px] font-bold text-slate-600 uppercase">
-                            <span>Max Products Displayed</span>
-                            <span className="font-mono text-indigo-700">{currentlyEditingSection.settings.productsCount || 8}</span>
+                          <div className="flex justify-between items-center mb-1.5 text-[11.5px] font-medium text-slate-600">
+                            <span>Products shown</span>
+                            <span className="font-mono text-slate-500">{currentlyEditingSection.settings.productsCount || 8}</span>
                           </div>
                           <input
                             type="range"
@@ -1301,7 +1281,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                             step="2"
                             value={currentlyEditingSection.settings.productsCount || 8}
                             onChange={(e) => handleUpdateSectionSettings('productsCount', parseInt(e.target.value, 10))}
-                            className="w-full accent-indigo-600 cursor-pointer"
+                            className="w-full accent-slate-900 cursor-pointer"
                           />
                         </div>
                       </div>
@@ -1356,31 +1336,31 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       };
 
                       return (
-                        <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
-                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                            <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>❓ FAQ Items ({faqs.length})</span>
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-900">
+                              <span>FAQ items ({faqs.length})</span>
                             </label>
                             <button
                               type="button"
                               onClick={handleAddFaq}
-                              className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                             >
                               <Plus className="h-3 w-3" /> Add FAQ
                             </button>
                           </div>
 
-                          <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
                             {faqs.map((faq, fIdx) => (
-                              <div key={fIdx} className="bg-white p-3 rounded-xl border border-slate-250 shadow-2xs space-y-2">
-                                <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                                  <span className="font-extrabold text-[9px] text-indigo-700 font-mono">FAQ #{fIdx + 1}</span>
+                              <div key={fIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[11.5px] font-semibold text-slate-500">FAQ {fIdx + 1}</span>
                                   <div className="flex items-center gap-1">
                                     <button
                                       type="button"
                                       onClick={() => handleMoveFaq(fIdx, fIdx - 1)}
                                       disabled={fIdx === 0}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveUp className="h-3 w-3" />
                                     </button>
@@ -1388,44 +1368,44 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                       type="button"
                                       onClick={() => handleMoveFaq(fIdx, fIdx + 1)}
                                       disabled={fIdx === faqs.length - 1}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveDown className="h-3 w-3" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveFaq(fIdx)}
-                                      className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 cursor-pointer"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
                                   </div>
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Question</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Question</label>
                                   <input
                                     type="text"
                                     value={faq.question || ''}
                                     onChange={(e) => handleUpdateFaq(fIdx, 'question', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50 font-medium"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Answer</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Answer</label>
                                   <textarea
                                     rows={2}
                                     value={faq.answer || ''}
                                     onChange={(e) => handleUpdateFaq(fIdx, 'answer', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Link Target URL (Optional)</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Link (optional)</label>
                                   <input
                                     type="text"
                                     value={faq.linkUrl || ''}
                                     onChange={(e) => handleUpdateFaq(fIdx, 'linkUrl', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50 font-mono text-[10px]"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                                     placeholder="e.g. frontend-shop or https://..."
                                   />
                                 </div>
@@ -1464,31 +1444,31 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       };
 
                       return (
-                        <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
-                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                            <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>✨ Feature Cards ({items.length})</span>
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-900">
+                              <span>Features ({items.length})</span>
                             </label>
                             <button
                               type="button"
                               onClick={handleAddItem}
-                              className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                             >
                               <Plus className="h-3 w-3" /> Add Feature
                             </button>
                           </div>
 
-                          <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
                             {items.map((item, iIdx) => (
-                              <div key={iIdx} className="bg-white p-3 rounded-xl border border-slate-250 shadow-2xs space-y-2">
-                                <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                                  <span className="font-extrabold text-[9px] text-indigo-700 font-mono">Feature #{iIdx + 1}</span>
+                              <div key={iIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[11.5px] font-semibold text-slate-500">Feature {iIdx + 1}</span>
                                   <div className="flex items-center gap-1">
                                     <button
                                       type="button"
                                       onClick={() => handleMoveItem(iIdx, iIdx - 1)}
                                       disabled={iIdx === 0}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveUp className="h-3 w-3" />
                                     </button>
@@ -1496,14 +1476,14 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                       type="button"
                                       onClick={() => handleMoveItem(iIdx, iIdx + 1)}
                                       disabled={iIdx === items.length - 1}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveDown className="h-3 w-3" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveItem(iIdx)}
-                                      className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 cursor-pointer"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -1511,11 +1491,11 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                   <div>
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Icon Style</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Icon</label>
                                     <select
                                       value={item.iconName || 'Truck'}
                                       onChange={(e) => handleUpdateItem(iIdx, 'iconName', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50 cursor-pointer"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
                                     >
                                       <option value="Truck">Delivery</option>
                                       <option value="RotateCcw">Returns</option>
@@ -1537,31 +1517,31 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                     </select>
                                   </div>
                                   <div>
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Title</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Title</label>
                                     <input
                                       type="text"
                                       value={item.title || ''}
                                       onChange={(e) => handleUpdateItem(iIdx, 'title', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50 font-bold"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                     />
                                   </div>
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Description</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Description</label>
                                   <textarea
                                     rows={2}
                                     value={item.description || ''}
                                     onChange={(e) => handleUpdateItem(iIdx, 'description', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Link Target URL</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Link</label>
                                   <input
                                     type="text"
                                     value={item.linkUrl || ''}
                                     onChange={(e) => handleUpdateItem(iIdx, 'linkUrl', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50 font-mono text-[10px]"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                                     placeholder="frontend-shop or https://..."
                                   />
                                 </div>
@@ -1600,31 +1580,31 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       };
 
                       return (
-                        <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
-                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                            <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>⚡ Step By Step Cards ({steps.length})</span>
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-900">
+                              <span>Steps ({steps.length})</span>
                             </label>
                             <button
                               type="button"
                               onClick={handleAddStep}
-                              className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                             >
                               <Plus className="h-3 w-3" /> Add Step
                             </button>
                           </div>
 
-                          <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
                             {steps.map((step, sIdx) => (
-                              <div key={sIdx} className="bg-white p-3 rounded-xl border border-slate-250 shadow-2xs space-y-2">
-                                <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                                  <span className="font-extrabold text-[9px] text-indigo-700 font-mono">Step #{sIdx + 1}</span>
+                              <div key={sIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[11.5px] font-semibold text-slate-500">Step {sIdx + 1}</span>
                                   <div className="flex items-center gap-1">
                                     <button
                                       type="button"
                                       onClick={() => handleMoveStep(sIdx, sIdx - 1)}
                                       disabled={sIdx === 0}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveUp className="h-3 w-3" />
                                     </button>
@@ -1632,14 +1612,14 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                       type="button"
                                       onClick={() => handleMoveStep(sIdx, sIdx + 1)}
                                       disabled={sIdx === steps.length - 1}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveDown className="h-3 w-3" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveStep(sIdx)}
-                                      className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 cursor-pointer"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -1647,35 +1627,35 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                 </div>
                                 <div className="grid grid-cols-3 gap-2">
                                   <div>
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Step #</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Step #</label>
                                     <input
                                       type="number"
                                       value={step.number || sIdx + 1}
                                       onChange={(e) => handleUpdateStep(sIdx, 'number', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50 font-bold"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                     />
                                   </div>
                                   <div className="col-span-2">
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Title</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Title</label>
                                     <input
                                       type="text"
                                       value={step.title || ''}
                                       onChange={(e) => handleUpdateStep(sIdx, 'title', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50 font-bold"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                     />
                                   </div>
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Description</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Description</label>
                                   <textarea
                                     rows={2}
                                     value={step.description || ''}
                                     onChange={(e) => handleUpdateStep(sIdx, 'description', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Custom Image Visual</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Image</label>
                                   <ImageUploadInput
                                     value={step.imageUrl || ''}
                                     onChange={(url) => handleUpdateStep(sIdx, 'imageUrl', url)}
@@ -1683,12 +1663,12 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Link Target URL</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Link</label>
                                   <input
                                     type="text"
                                     value={step.linkUrl || ''}
                                     onChange={(e) => handleUpdateStep(sIdx, 'linkUrl', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50 font-mono text-[10px]"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                                     placeholder="frontend-shop or https://..."
                                   />
                                 </div>
@@ -1727,31 +1707,31 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       };
 
                       return (
-                        <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
-                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                            <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>🛡️ Trust Badges ({badges.length})</span>
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-900">
+                              <span>Trust badges ({badges.length})</span>
                             </label>
                             <button
                               type="button"
                               onClick={handleAddBadge}
-                              className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                             >
                               <Plus className="h-3 w-3" /> Add Badge
                             </button>
                           </div>
 
-                          <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
                             {badges.map((badge, bIdx) => (
-                              <div key={bIdx} className="bg-white p-3 rounded-xl border border-slate-250 shadow-2xs space-y-2">
-                                <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                                  <span className="font-extrabold text-[9px] text-indigo-700 font-mono">Badge #{bIdx + 1}</span>
+                              <div key={bIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[11.5px] font-semibold text-slate-500">Badge {bIdx + 1}</span>
                                   <div className="flex items-center gap-1">
                                     <button
                                       type="button"
                                       onClick={() => handleMoveBadge(bIdx, bIdx - 1)}
                                       disabled={bIdx === 0}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveUp className="h-3 w-3" />
                                     </button>
@@ -1759,14 +1739,14 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                       type="button"
                                       onClick={() => handleMoveBadge(bIdx, bIdx + 1)}
                                       disabled={bIdx === badges.length - 1}
-                                      className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                     >
                                       <MoveDown className="h-3 w-3" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveBadge(bIdx)}
-                                      className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 cursor-pointer"
+                                      className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -1774,11 +1754,11 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                   <div>
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Icon Style</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Icon</label>
                                     <select
                                       value={badge.iconType || 'badge'}
                                       onChange={(e) => handleUpdateBadge(bIdx, 'iconType', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50 cursor-pointer"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
                                     >
                                       <option value="badge">Gold Award / Star</option>
                                       <option value="shield">Shield Check</option>
@@ -1787,31 +1767,31 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                     </select>
                                   </div>
                                   <div>
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Badge Title</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Title</label>
                                     <input
                                       type="text"
                                       value={badge.title || ''}
                                       onChange={(e) => handleUpdateBadge(bIdx, 'title', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50 font-bold"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                     />
                                   </div>
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Description</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Description</label>
                                   <input
                                     type="text"
                                     value={badge.description || ''}
                                     onChange={(e) => handleUpdateBadge(bIdx, 'description', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Link Target URL</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Link</label>
                                   <input
                                     type="text"
                                     value={badge.linkUrl || ''}
                                     onChange={(e) => handleUpdateBadge(bIdx, 'linkUrl', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50 font-mono text-[10px]"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                                     placeholder="frontend-shop or https://..."
                                   />
                                 </div>
@@ -1864,23 +1844,23 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       };
 
                       return (
-                        <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
-                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                          <div className="flex items-center justify-between gap-2">
                             <div>
-                              <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                                <span>🏷️ Brand Logos & Uploads</span>
-                                <span className="text-indigo-650 bg-indigo-50 font-mono font-bold px-1.5 py-0.5 rounded text-[9px] border border-indigo-200">
+                              <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-900">
+                                <span>Brands</span>
+                                <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500 tabular-nums">
                                   {brandItems.length} items
                                 </span>
                               </label>
-                              <span className="text-[9px] text-slate-500 block mt-0.5">Upload logos and set link destinations for each brand card.</span>
+                              <span className="text-[11.5px] text-slate-500 block mt-0.5">Upload logos and set link destinations for each brand card.</span>
                             </div>
                             <div className="flex items-center gap-1">
                               {brandItems.length === 0 && (
                                 <button
                                   type="button"
                                   onClick={handleLoadPresets}
-                                  className="text-[9px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-1 rounded cursor-pointer transition-colors"
+                                  className="rounded-md px-2 py-1 text-[11.5px] font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                                   title="Load default brand list"
                                 >
                                   Presets
@@ -1889,43 +1869,43 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                               <button
                                 type="button"
                                 onClick={handleAddBrand}
-                                className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                               >
                                 <Plus className="h-3 w-3" /> Add Brand
                               </button>
                             </div>
                           </div>
 
-                          <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
                             {brandItems.length === 0 ? (
-                              <div className="text-center py-6 bg-white rounded-xl border border-dashed border-slate-300 space-y-2">
-                                <p className="text-[10px] text-slate-500 font-medium">No brands added to this section yet.</p>
+                              <div className="text-center py-6 px-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/50 space-y-3">
+                                <p className="text-[12px] text-slate-500">No brands added to this section yet.</p>
                                 <div className="flex justify-center gap-2">
                                   <button
                                     type="button"
                                     onClick={handleAddBrand}
-                                    className="text-[9px] font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 cursor-pointer"
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                                   >
                                     + Add Custom Brand
                                   </button>
                                   <button
                                     type="button"
                                     onClick={handleLoadPresets}
-                                    className="text-[9px] font-extrabold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg border border-slate-300 cursor-pointer"
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                                   >
-                                    Load Default Brands
+                                    Use my collections
                                   </button>
                                 </div>
                               </div>
                             ) : (
                               brandItems.map((brand, bIdx) => (
-                                <div key={bIdx} className="bg-white p-3 rounded-xl border border-slate-250 shadow-2xs space-y-2.5">
-                                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                                <div key={bIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
+                                  <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="font-black text-[9px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded uppercase font-mono border border-indigo-150">
-                                        #{bIdx + 1}
+                                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-slate-200/70 px-1 text-[10.5px] font-semibold text-slate-600 tabular-nums">
+                                        {bIdx + 1}
                                       </span>
-                                      <span className="font-extrabold text-[10px] text-slate-800 truncate max-w-[130px]">
+                                      <span className="text-[12px] font-medium text-slate-800 truncate max-w-[150px]">
                                         {brand.title || `Brand ${bIdx + 1}`}
                                       </span>
                                     </div>
@@ -1934,7 +1914,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                         type="button"
                                         onClick={() => handleMoveBrand(bIdx, bIdx - 1)}
                                         disabled={bIdx === 0}
-                                        className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1 rounded hover:bg-slate-100"
+                                        className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                         title="Move Up"
                                       >
                                         <MoveUp className="h-3 w-3" />
@@ -1943,7 +1923,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                         type="button"
                                         onClick={() => handleMoveBrand(bIdx, bIdx + 1)}
                                         disabled={bIdx === brandItems.length - 1}
-                                        className="text-slate-400 hover:text-slate-700 disabled:opacity-20 p-1 rounded hover:bg-slate-100"
+                                        className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
                                         title="Move Down"
                                       >
                                         <MoveDown className="h-3 w-3" />
@@ -1951,7 +1931,7 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveBrand(bIdx)}
-                                        className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 cursor-pointer ml-1"
+                                        className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                         title="Remove Brand"
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
@@ -1961,8 +1941,8 @@ export const PagesTab: React.FC<PagesTabProps> = ({
 
                                   {/* Brand Image Upload */}
                                   <div>
-                                    <label className="block text-[8.5px] font-extrabold text-slate-600 uppercase tracking-wide mb-1">
-                                      Brand Logo Image
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">
+                                      Logo
                                     </label>
                                     <ImageUploadInput
                                       value={brand.imageUrl || ''}
@@ -1974,26 +1954,26 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                   {/* Name and Link */}
                                   <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                      <label className="block text-[8.5px] font-bold text-slate-500 uppercase tracking-wide mb-1">
-                                        Brand Name
+                                      <label className="block text-[11.5px] font-medium text-slate-600 mb-1">
+                                        Name
                                       </label>
                                       <input
                                         type="text"
                                         value={brand.title || ''}
                                         onChange={(e) => handleUpdateBrand(bIdx, 'title', e.target.value)}
-                                        className="w-full text-xs p-1.5 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650 font-medium"
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                         placeholder="e.g. Brand name"
                                       />
                                     </div>
                                     <div>
-                                      <label className="block text-[8.5px] font-bold text-slate-500 uppercase tracking-wide mb-1">
-                                        Link Target
+                                      <label className="block text-[11.5px] font-medium text-slate-600 mb-1">
+                                        Link
                                       </label>
                                       <input
                                         type="text"
                                         value={brand.linkUrl || ''}
                                         onChange={(e) => handleUpdateBrand(bIdx, 'linkUrl', e.target.value)}
-                                        className="w-full text-xs p-1.5 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650 font-mono text-[10px]"
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                                         placeholder="frontend-shop"
                                       />
                                     </div>
@@ -2027,32 +2007,32 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       };
 
                       return (
-                        <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
-                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                            <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>🖼️ Gallery & Logo Images</span>
-                              <span className="text-indigo-650 bg-indigo-50 font-mono font-bold px-1.5 py-0.5 rounded text-[9px] border border-indigo-200">
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-900">
+                              <span>Images</span>
+                              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500 tabular-nums">
                                 {images.length} images
                               </span>
                             </label>
                             <button
                               type="button"
                               onClick={handleAddImage}
-                              className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                             >
                               <Plus className="h-3 w-3" /> Add Image
                             </button>
                           </div>
 
-                          <div className="space-y-2.5 max-h-[350px] overflow-y-auto pr-1">
+                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
                             {images.map((imgUrl, iIdx) => (
-                              <div key={iIdx} className="bg-white p-2.5 rounded-xl border border-slate-250 shadow-2xs space-y-1.5">
+                              <div key={iIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
                                 <div className="flex items-center justify-between">
-                                  <span className="font-extrabold text-[9px] text-slate-500 font-mono">Image #{iIdx + 1}</span>
+                                  <span className="text-[11.5px] font-semibold text-slate-500">Image {iIdx + 1}</span>
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveImage(iIdx)}
-                                    className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 cursor-pointer"
+                                    className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                     title="Remove Image"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -2074,28 +2054,28 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                     {currentlyEditingSection.type === 'Scrolling slider' && (
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Slide label</label>
+                          <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Slide label</label>
                           <input
                             type="text"
                             value={currentlyEditingSection.settings.slideLabel ?? 'Designer'}
                             onChange={(e) => handleUpdateSectionSettings('slideLabel', e.target.value)}
-                            className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                             placeholder="Designer"
                           />
-                          <p className="mt-1 text-[9.5px] text-slate-400">Shown as “Designer · 02”. Leave empty to hide.</p>
+                          <p className="mt-1 text-[11px] leading-snug text-slate-500">Shown as “Designer · 02”. Leave empty to hide.</p>
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Scroll per slide</label>
+                          <label className="block text-[12px] font-medium text-slate-700 mb-1.5">Scroll per slide</label>
                           <select
                             value={String(currentlyEditingSection.settings.scrollPerSlide ?? 1)}
                             onChange={(e) => handleUpdateSectionSettings('scrollPerSlide', Number(e.target.value))}
-                            className="w-full text-xs p-2 border rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-650"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                           >
                             <option value="0.6">Short</option>
                             <option value="1">Normal</option>
                             <option value="1.5">Long</option>
                           </select>
-                          <p className="mt-1 text-[9.5px] text-slate-400">How far visitors scroll to move one slide.</p>
+                          <p className="mt-1 text-[11px] leading-snug text-slate-500">How far visitors scroll to move one slide.</p>
                         </div>
                       </div>
                     )}
@@ -2122,36 +2102,36 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                       };
 
                       return (
-                        <div className="space-y-3 bg-slate-50/90 p-3 rounded-xl border border-slate-250">
-                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                            <label className="block text-[10px] font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>🎞️ {currentlyEditingSection.type === 'Scrolling slider' ? 'Slides — portrait images work best' : 'Hero Slides'} ({slides.length})</span>
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-900">
+                              <span>{currentlyEditingSection.type === 'Scrolling slider' ? 'Slides — portrait images work best' : 'Slides'} ({slides.length})</span>
                             </label>
                             <button
                               type="button"
                               onClick={handleAddSlide}
-                              className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                             >
                               <Plus className="h-3 w-3" /> Add Slide
                             </button>
                           </div>
 
-                          <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                          <div className="space-y-2 max-h-[420px] overflow-y-auto -mr-1 pr-1">
                             {slides.map((slide, sIdx) => (
-                              <div key={sIdx} className="bg-white p-3 rounded-xl border border-slate-250 shadow-2xs space-y-2">
-                                <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                                  <span className="font-extrabold text-[9px] text-indigo-700 font-mono">Slide #{sIdx + 1}</span>
+                              <div key={sIdx} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition hover:border-slate-300">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[11.5px] font-semibold text-slate-500">Slide {sIdx + 1}</span>
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveSlide(sIdx)}
-                                    className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 cursor-pointer"
+                                    className="h-6 w-6 inline-flex items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                     title="Remove Slide"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-1">Slide Image</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Image</label>
                                   <ImageUploadInput
                                     value={slide.imageUrl || ''}
                                     onChange={(url) => handleUpdateSlide(sIdx, 'imageUrl', url)}
@@ -2159,41 +2139,41 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Title</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Title</label>
                                   <input
                                     type="text"
                                     value={slide.title || ''}
                                     onChange={(e) => handleUpdateSlide(sIdx, 'title', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Description</label>
+                                  <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Description</label>
                                   <textarea
                                     rows={2}
                                     value={slide.description || ''}
                                     onChange={(e) => handleUpdateSlide(sIdx, 'description', e.target.value)}
-                                    className="w-full text-xs p-1.5 border rounded bg-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                   />
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                   <div>
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Button Label</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Button label</label>
                                     <input
                                       type="text"
                                       value={slide.buttonText || ''}
                                       onChange={(e) => handleUpdateSlide(sIdx, 'buttonText', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                                       placeholder="EXPLORE NOW"
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-[8.5px] font-bold text-slate-500 uppercase mb-0.5">Button Link Target</label>
+                                    <label className="block text-[11.5px] font-medium text-slate-600 mb-1">Button link</label>
                                     <input
                                       type="text"
                                       value={slide.buttonLink || ''}
                                       onChange={(e) => handleUpdateSlide(sIdx, 'buttonLink', e.target.value)}
-                                      className="w-full text-xs p-1.5 border rounded bg-slate-50 font-mono text-[10px]"
+                                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11.5px]"
                                       placeholder="frontend-shop"
                                     />
                                   </div>
@@ -2221,9 +2201,14 @@ export const PagesTab: React.FC<PagesTabProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="h-12 shrink-0 flex items-center gap-2 px-4 border-b border-slate-200">
-                    <Settings className="h-4 w-4 text-slate-500" />
-                    <h3 className="text-[14px] font-semibold">Page settings</h3>
+                  <div className="shrink-0 flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200">
+                      <Settings className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-slate-400 leading-none">Page</p>
+                      <h3 className="mt-1 text-[14px] font-semibold leading-tight text-slate-900">Page settings</h3>
+                    </div>
                   </div>
                   <div className="flex-1 overflow-y-auto">
                     {currentlyEditingPage && (
